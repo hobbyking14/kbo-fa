@@ -2,6 +2,8 @@
 
 취미왕 블로그(`blog.naver.com/hobbyking14`)와 연결하는 첫 번째 미니 웹툴. 서버 없이 도는 정적 페이지라 GitHub Pages·Vercel에 폴더째 올리면 바로 배포됩니다.
 
+**공개 주소: <https://hobbyking14.github.io/kbo-fa/>** (GitHub Pages, `main` 브랜치 루트)
+
 ## 구성
 
 ```
@@ -57,9 +59,14 @@ python3 -m http.server 8000
 
 `amount`·`salary2026`은 모르면 `null`로 두세요. 화면은 `null`을 "미정"으로 표시하고 합계에서 0으로 계산합니다.
 
-## 배포
+## 배포 (현재 운영 중)
 
-- **GitHub Pages**: 저장소에 올리고 Settings → Pages에서 브랜치 루트 지정. 폴더 전체를 `docs/`로 옮겨 배포해도 됩니다.
+- **GitHub Pages**: <https://github.com/hobbyking14/kbo-fa> 의 `main` 브랜치 루트를 그대로 서빙합니다. 데이터만 고쳐 푸시하면 1~2분 안에 공개 주소에 반영됩니다.
+  ```bash
+  git clone https://github.com/hobbyking14/kbo-fa.git
+  cp data/kbo-2027-fa.json kbo-fa/data/
+  git -C kbo-fa commit -am "데이터 갱신 2026-12-01" && git -C kbo-fa push
+  ```
 - **Vercel**: 프로젝트 루트를 이 폴더로 지정하면 정적 사이트로 배포됩니다.
 - 상대 경로(`style.css`, `data/...`)만 쓰므로 하위 경로 배포도 그대로 동작합니다.
 
