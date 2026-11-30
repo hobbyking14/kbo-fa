@@ -20,7 +20,8 @@
     capClub: 'KIA',
     capRows: [],
     asiaYears: 0,
-    asiaAmount: null
+    asiaAmount: null,
+    drawer: null
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -84,13 +85,63 @@
     };
   }
 
+  /* 구단 색의 상대 휘도 → 유니폼 위 글자색 결정 */
+  function relLuminance(c) {
+    var f = function (v) {
+      v = v / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+
+  function onColor(hex) {
+    return relLuminance(hexToRgb(hex)) > 0.22 ? '#16211b' : '#fbf8ee';
+  }
+
   function clubVars(hex) {
     var c = hexToRgb(hex);
-    var dark = function (v) { return Math.max(0, Math.min(255, Math.round(v * 0.72))); };
+    var dark = function (v) { return Math.max(0, Math.min(255, Math.round(v * 0.68))); };
     return '--club:' + esc(hex || '#94a3bd') +
+      ';--club-on:' + onColor(hex) +
       ';--club-ink:rgb(' + dark(c.r) + ',' + dark(c.g) + ',' + dark(c.b) + ')' +
-      ';--club-tint:rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.10)' +
-      ';--club-line:rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.22)';
+      ';--club-tint:rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.12)' +
+      ';--club-line:rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.24)';
+  }
+
+  /* ---------------- 포지션 약자 · 유니폼 배지 ---------------- */
+
+  var POS_ABBR = {
+    '포수': 'C', '투수': 'P', '내야수': 'IF', '외야수': 'OF', '지명타자': 'DH',
+    '1루수': '1B', '2루수': '2B', '3루수': '3B', '유격수': 'SS',
+    '외야': 'OF', '내야': 'IF', '투타': 'P'
+  };
+
+  function posAbbr(pos) {
+    var key = String(pos || '').trim();
+    if (POS_ABBR[key]) return POS_ABBR[key];
+    if (!key) return '';
+    return key.slice(0, 2).toUpperCase();
+  }
+
+  var JERSEY_PATH = 'M23 8.6c-3.2 0-5.7 1.2-7.6 3.5L6 22.6l6.2 6.2 5.2-4.9v25.4c0 1.9 1.3 3.1 3.2 3.1h21.8c1.9 0 3.2-1.2 3.2-3.1V23.9l5.2 4.9 6.2-6.2-9.4-10.5C45.7 9.8 43.2 8.6 40 8.6z';
+
+  /* 구단 컬러 유니폼 배지 — 얼굴·등번호 대신 포지션 약자(팩트)만 */
+  function jerseySvg(hex, abbr, extraClass) {
+    var color = hex || '#94a3bd';
+    var ink = onColor(color);
+    var text = abbr
+      ? '<text x="32" y="43" text-anchor="middle" font-size="17" font-weight="900"' +
+          ' fill="' + ink + '" stroke="rgba(0,0,0,.16)" stroke-width="1.4" paint-order="stroke"' +
+          ' font-family="-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif"' +
+          ' letter-spacing="0.5">' + esc(abbr) + '</text>'
+      : '';
+    return '<svg class="jersey' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 64 64"' +
+        ' aria-hidden="true" focusable="false">' +
+      '<path d="' + JERSEY_PATH + '" fill="' + esc(color) + '" stroke="rgba(22,33,27,.38)" stroke-width="1.2"/>' +
+      '<path d="M25.6 9.2c1 4 3.2 6.2 6.4 6.2s5.4-2.2 6.4-6.2" fill="#faf8f3" stroke="rgba(22,33,27,.28)" stroke-width="1"/>' +
+      '<path d="M12.4 22.4l6 6M51.6 22.4l-6 6M19.4 54h25.2" stroke="rgba(250,248,243,.34)" stroke-width="1.3" fill="none"/>' +
+      text +
+    '</svg>';
   }
 
   /* ---------------- boot ---------------- */
@@ -137,6 +188,7 @@
     initGradeFilters();
     initSearch();
     initCardJumps();
+    initBoardToggles();
 
     renderFA();
     renderPosting();
@@ -261,12 +313,8 @@
     var ov = overviewData();
 
     $('#ov-total').innerHTML = ov.total + '<small>명</small>';
-
-    $('#ov-kpis').innerHTML =
-      '<div class="ov-kpi ov-done"><p class="k">계약 완료</p>' +
-        '<p class="v">' + ov.signed + '<small>명</small></p></div>' +
-      '<div class="ov-kpi ov-left"><p class="k">미계약 잔여</p>' +
-        '<p class="v">' + ov.remain + '<small>명</small></p></div>';
+    $('#ov-signed').innerHTML = ov.signed + '<small>명</small>';
+    $('#ov-remain').innerHTML = ov.remain + '<small>명</small>';
 
     $('#ov-bar-fill').style.width = ov.pct + '%';
     $('#ov-barcap').innerHTML = '계약 완료율 <b>' + ov.pct + '%</b> · ★ 관심 선수 ' +
@@ -275,12 +323,12 @@
     $('#ov-grades').innerHTML = ['A', 'B', 'C'].map(function (g) {
       var n = ov.remainGrades[g];
       var share = ov.remain ? Math.round((n / ov.remain) * 100) : 0;
-      return '<div class="ov-grade g-' + g.toLowerCase() + '" title="' +
+      return '<div class="g-row g-' + g.toLowerCase() + '" title="' +
           esc(g + '등급 잔여 ' + n + '명 (' + share + '%)') + '">' +
-        '<span class="ov-gtag">' + g + '</span>' +
-        '<span class="ov-grade-num"><b>' + n + '</b><span>명</span></span>' +
-        '<span class="ov-grade-bar"><i style="width:' + share + '%"></i></span>' +
-        '<span class="ov-grade-pct">' + share + '%</span></div>';
+        '<span class="g-tag">' + g + '</span>' +
+        '<span class="g-num">' + n + '<small>명</small></span>' +
+        '<span class="g-bar"><i style="width:' + share + '%"></i></span>' +
+        '<span class="g-pct">' + share + '%</span></div>';
     }).join('');
 
     $('#club-summary').innerHTML = ov.order.map(function (club) {
@@ -312,6 +360,162 @@
         body +
         '</button>';
     }).join('');
+
+    renderSummaryDrawers();
+  }
+
+  /* ---------------- 전광판 아래 요약 명단 (계약 완료 / 미계약) ---------------- */
+
+  function sortForSummary(list, mode) {
+    return list.slice().sort(function (a, b) {
+      if (mode === 'signed') {
+        var ta = a.contract && a.contract.total != null ? a.contract.total : -1;
+        var tb = b.contract && b.contract.total != null ? b.contract.total : -1;
+        if (ta !== tb) return tb - ta;
+      }
+      var ca = CLUB_ORDER.indexOf(a.club), cb = CLUB_ORDER.indexOf(b.club);
+      if (ca !== cb) return (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb);
+      if (GRADE_RANK[a.grade] !== GRADE_RANK[b.grade]) return GRADE_RANK[a.grade] - GRADE_RANK[b.grade];
+      return a.name.localeCompare(b.name, 'ko');
+    });
+  }
+
+  function summaryRow(p, mode) {
+    var color = (state.data.clubColors && state.data.clubColors[p.club]) || '#94a3bd';
+    var result;
+
+    if (mode === 'signed') {
+      var c = p.contract || {};
+      var extra = [];
+      if (c.guaranteed != null) extra.push('보장 ' + fmtNum(c.guaranteed) + '억');
+      if (c.option != null) extra.push('옵션 ' + fmtNum(c.option) + '억');
+      result = '<span class="sl-res">' +
+        '<b>' + esc(c.years || '계약') + ' · ' + (c.total != null ? fmtNum(c.total) + '억' : '금액 미공개') + '</b>' +
+        (extra.length ? esc(extra.join(' · ')) : '') +
+        (p.date ? '<span class="date">' + esc(p.date) + '</span>' : '') +
+        '</span>';
+    } else {
+      result = '<span class="sl-res nego">' +
+        '<b>' + esc(p.status) + '</b>' +
+        (p.date ? '<span class="date">' + esc(p.date) + '</span>' : '') +
+        esc(p.note || '') +
+        '</span>';
+    }
+
+    return '<li class="sum-row" style="--club:' + esc(color) + '">' +
+      '<button type="button" class="sum-btn" data-player="' + esc(p.id) + '"' +
+      ' aria-label="' + esc(p.name) + ' 카드로 이동">' +
+        '<span class="sl-player">' + jerseySvg(color, '', 'sl-jersey') +
+          '<span class="sl-name"><b>' + esc(p.name) + '</b></span></span>' +
+        '<span class="sl-team"><span class="dot"></span>' + esc(p.club) +
+          '<span class="sep">·</span><span class="g-chip g-' + esc(p.grade) + '">' + esc(p.grade) + '</span>' +
+          '<span class="sep">·</span><span class="pos">' + esc(p.pos) + '</span></span>' +
+        result +
+      '</button></li>';
+  }
+
+  function renderSummaryDrawers() {
+    var all = state.data.players;
+    var signed = sortForSummary(all.filter(function (p) { return p.status === '계약 완료'; }), 'signed');
+    var nego = sortForSummary(all.filter(function (p) { return p.status !== '계약 완료'; }), 'nego');
+
+    function block(list, mode) {
+      var head = '<div class="sum-head" aria-hidden="true"><span>선수</span>' +
+        '<span>구단 · 등급 · 포지션</span><span>계약 결과 / 협상 상황</span></div>';
+      var rows = list.length
+        ? '<ul class="sum-list">' + list.map(function (p) { return summaryRow(p, mode); }).join('') + '</ul>'
+        : '<p class="empty">해당하는 선수가 없습니다.</p>';
+      return head + rows;
+    }
+
+    $('#drawer-signed').innerHTML = block(signed, 'signed');
+    $('#drawer-nego').innerHTML = block(nego, 'nego');
+
+    var total = signed.reduce(function (acc, p) {
+      return acc + (p.contract && p.contract.total != null ? p.contract.total : 0);
+    }, 0);
+    var avg = signed.length ? Math.round((total / signed.length) * 10) / 10 : 0;
+    $('#drawer-signed').setAttribute('data-foot',
+      '계약 완료 ' + signed.length + '명 · 계약 총액 ' + fmtNum(total) + '억 · 1인당 평균 ' + fmtNum(avg) + '억');
+
+    var g = { A: 0, B: 0, C: 0 };
+    nego.forEach(function (p) { if (g[p.grade] != null) g[p.grade] += 1; });
+    $('#drawer-nego').setAttribute('data-foot',
+      '미계약 ' + nego.length + '명 · A ' + g.A + ' / B ' + g.B + ' / C ' + g.C + ' · 전원 원소속 구단과 협상 중');
+  }
+
+  function initBoardToggles() {
+    $$('.board-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var which = btn.getAttribute('data-target');
+        openDrawer(state.drawer === which ? null : which);
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      var row = e.target.closest('button[data-player]');
+      if (!row) return;
+      focusPlayer(row.getAttribute('data-player'));
+    });
+  }
+
+  function openDrawer(which) {
+    state.drawer = which || null;
+    var on = !!which;
+
+    $('#drawer').hidden = !on;
+    if (on) {
+      $('#drawer-signed').hidden = which !== 'signed';
+      $('#drawer-nego').hidden = which !== 'nego';
+      $('#drawer-title').textContent = which === 'signed' ? '계약 완료 명단' : '미계약 협상 명단';
+      var body = which === 'signed' ? $('#drawer-signed') : $('#drawer-nego');
+      $('#drawer-foot').textContent = body.getAttribute('data-foot') || '';
+    }
+
+    $$('.board-toggle').forEach(function (btn) {
+      var active = btn.getAttribute('data-target') === which;
+      btn.classList.toggle('is-open', active);
+      btn.setAttribute('aria-expanded', active ? 'true' : 'false');
+      var foot = btn.querySelector('.bt-foot');
+      if (foot) foot.textContent = active ? '명단 접기' : '명단 펼치기';
+    });
+  }
+
+  /* 명단에서 선수를 누르면 필터를 초기화하고 해당 카드로 이동 */
+  function focusPlayer(id) {
+    if (!id) return;
+
+    if (state.club !== '전체' || state.grade !== '전체' || state.q) {
+      state.club = '전체';
+      state.grade = '전체';
+      state.q = '';
+      $('#search').value = '';
+      $$('#club-filters .chip').forEach(function (c) {
+        var on = c.getAttribute('data-club') === '전체';
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      $$('#grade-filters .seg-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-grade') === '전체');
+      });
+      $$('#club-summary .club-card').forEach(function (c) {
+        var on = c.getAttribute('data-club') === '전체';
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderFA();
+    }
+
+    var card = $$('.player-card').filter(function (el) {
+      return el.getAttribute('data-id') === id;
+    })[0];
+    if (!card) return;
+
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    card.classList.remove('is-flash');
+    void card.offsetWidth;
+    card.classList.add('is-flash');
+    setTimeout(function () { card.classList.remove('is-flash'); }, 1800);
   }
 
   function initClubSummary() {
@@ -464,14 +668,14 @@
 
   function playerCard(p) {
     var color = state.data.clubColors[p.club] || '#94a3bd';
-    var statusClass = p.status === '계약 완료' ? 'pill-signed' : 'pill-nego';
+    var abbr = posAbbr(p.pos);
 
     var contract = '';
     if (p.contract) {
       var extra = [];
       if (p.contract.guaranteed != null) extra.push('보장 ' + p.contract.guaranteed.toLocaleString('ko-KR') + '억');
       if (p.contract.option != null) extra.push('옵션 ' + p.contract.option.toLocaleString('ko-KR') + '억');
-      contract = '<div class="pc-contract"><b>' + esc(p.contract.years) + ' ' +
+      contract = '<div class="pc-contract"><b>' + esc(p.contract.years) + ' · ' +
         p.contract.total.toLocaleString('ko-KR') + '억</b>' +
         (extra.length ? '<span>' + esc(extra.join(' · ')) + '</span>' : '') + '</div>';
     }
@@ -484,18 +688,23 @@
     }
 
     return '<article class="player-card' + (p.watch ? ' is-watch' : '') + '"' +
-        ' style="' + clubVars(color) + '">' +
+        ' data-id="' + esc(p.id) + '" style="' + clubVars(color) + '">' +
       '<header class="pc-head">' +
-        '<span class="club-badge"><i></i>' + esc(p.club) + '</span>' +
+        '<span class="pc-club">' + esc(p.club) + '</span>' +
         (p.watch ? '<span class="watch-star">★ 관심</span>' : '') +
+        '<span class="grade-plate grade-' + esc(p.grade) + '" title="' + esc(p.grade) + '등급">' +
+          esc(p.grade) + '</span>' +
       '</header>' +
       '<div class="pc-body">' +
-        '<div class="pc-title">' +
-          '<h4 class="pc-name">' + esc(p.name) + '<span class="pos">' + esc(p.pos) + '</span></h4>' +
-          '<span class="grade-badge grade-' + esc(p.grade) + '" aria-label="' + esc(p.grade) + '등급">' +
-            '<b>' + esc(p.grade) + '</b><small>등급</small></span>' +
+        '<div class="pc-top">' +
+          jerseySvg(color, abbr) +
+          '<div class="pc-ident">' +
+            '<h4 class="pc-name">' + esc(p.name) + '</h4>' +
+            '<p class="pc-pos">' + esc(abbr) + ' · ' + esc(p.pos) + '</p>' +
+          '</div>' +
         '</div>' +
-        '<div class="pc-status"><span class="pill ' + statusClass + '">' + esc(p.status) + '</span>' +
+        '<div class="pc-status"><span class="status-chip ' +
+          (p.status === '계약 완료' ? 'is-signed' : 'is-nego') + '">' + esc(p.status) + '</span>' +
         (p.date ? '<span class="pc-date">' + esc(p.date) + ' 기준</span>' : '') + '</div>' +
         '<p class="pc-note">' + esc(p.note) + '</p>' +
         (p.rumor ? '<span class="rumor">보도 · ' + esc(p.rumor) + '</span>' : '') +

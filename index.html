@@ -15,22 +15,34 @@
 <a class="skip-link" href="#main">본문으로 바로가기</a>
 
 <header class="site-header">
-  <div class="wrap header-top">
+  <div class="wrap header-inner">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">⚾</span>
+      <svg class="ball-mark" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+        <circle cx="26" cy="26" r="23" fill="#f7f2e6"/>
+        <g fill="none" stroke="#a52c24" stroke-width="1.9" stroke-linecap="round">
+          <path d="M13.6 9.4c6.4 8.2 6.4 25 0 33.2"/>
+          <path d="M38.4 9.4c-6.4 8.2-6.4 25 0 33.2"/>
+        </g>
+        <g fill="none" stroke="#a52c24" stroke-width="1.6" stroke-linecap="round">
+          <path d="M16.4 14.6l3.6 1.2M15.2 19.7l3.7.5M14.9 24.8l3.8-.2M15.3 29.9l3.7-.9M16.3 34.9l3.5-1.6"/>
+          <path d="M35.6 14.6l-3.6 1.2M36.8 19.7l-3.7.5M37.1 24.8l-3.8-.2M36.7 29.9l-3.7-.9M35.7 34.9l-3.5-1.6"/>
+        </g>
+        <circle cx="26" cy="26" r="23" fill="none" stroke="#0b2718" stroke-width="2"/>
+      </svg>
       <div class="brand-text">
-        <p class="eyebrow">KBO STOVE LEAGUE · 2027</p>
-        <h1>FA·샐러리캡 현황판</h1>
+        <p class="eyebrow">KBO Stove League · 2027</p>
+        <h1>FA·샐러리캡 <em>현황판</em></h1>
+        <p class="hero-meta">FA 22명 승인 · 보상금 계산기 · 외국인 3인 샐러리캡</p>
       </div>
     </div>
-    <p class="updated" id="updated-label">
-      <span class="live-dot" aria-hidden="true"></span>
-      <span id="updated-text">데이터 불러오는 중…</span>
-    </p>
-  </div>
-
-  <div class="wrap">
-    <p class="hero-meta">2027 스토브리그 · FA 보상금 계산기 · 외국인 샐러리캡 시뮬레이터</p>
+    <div class="header-side">
+      <p class="live-plate">
+        <span class="live-lamp" aria-hidden="true"></span>
+        <span class="live-label">데이터 기준</span>
+        <span class="live-time" id="updated-text">불러오는 중…</span>
+      </p>
+      <p class="venue-line">2026 스토브리그 · 10구단</p>
+    </div>
   </div>
 </header>
 
@@ -62,27 +74,56 @@
       <!-- AD_SLOT_1 : 상단 반응형 광고 자리. 애드센스 승인 또는 쿠팡 파트너스 코드를 이 주석 자리에 넣으면 됩니다. -->
 
       <section class="overview" id="overview" aria-labelledby="ov-title">
-        <div class="ov-head">
-          <h2 id="ov-title">전체 현황 요약</h2>
-          <p class="ov-badge">필터와 상관없이 전체 기준 자동 집계</p>
-        </div>
+        <div class="board">
+          <div class="board-top">
+            <h2 id="ov-title" class="board-title">2027 FA Scoreboard</h2>
+            <p class="board-note">필터와 상관없이 전체 기준 자동 집계</p>
+          </div>
 
-        <div class="ov-top">
-          <div class="ov-panel">
-            <p class="ov-label">2027 FA 승인 선수</p>
-            <p class="ov-total-num" id="ov-total">—</p>
-            <div class="ov-kpis" id="ov-kpis"></div>
-            <div class="ov-barwrap">
-              <div class="ov-bar"><span id="ov-bar-fill" style="width:0%"></span></div>
-              <p class="ov-barcap" id="ov-barcap"></p>
+          <div class="board-grid">
+            <div class="cell cell-total">
+              <p class="board-label">FA 승인 선수</p>
+              <p class="board-digit" id="ov-total">—</p>
+              <div class="board-bar"><span id="ov-bar-fill" style="width:0%"></span></div>
+              <p class="board-cap" id="ov-barcap"></p>
+            </div>
+
+            <div class="board-toggles" id="board-toggles">
+              <button type="button" class="board-toggle" id="toggle-signed" aria-expanded="false" aria-controls="drawer-signed" data-target="signed">
+                <span class="bt-top">
+                  <span class="bt-label">계약 완료</span>
+                  <span class="bt-chev" aria-hidden="true"></span>
+                </span>
+                <span class="bt-num" id="ov-signed">0<small>명</small></span>
+                <span class="bt-foot">명단 펼치기</span>
+              </button>
+              <button type="button" class="board-toggle" id="toggle-nego" aria-expanded="false" aria-controls="drawer-nego" data-target="nego">
+                <span class="bt-top">
+                  <span class="bt-label">미계약 잔여</span>
+                  <span class="bt-chev" aria-hidden="true"></span>
+                </span>
+                <span class="bt-num" id="ov-remain">0<small>명</small></span>
+                <span class="bt-foot">명단 펼치기</span>
+              </button>
+            </div>
+
+            <div class="cell cell-grades">
+              <p class="board-label">잔여 인원 등급별</p>
+              <div class="grade-rows" id="ov-grades"></div>
+            </div>
+
+            <div class="drawer" id="drawer" hidden>
+              <div class="drawer-head">
+                <h3 id="drawer-title">계약 완료 명단</h3>
+                <p id="drawer-desc">선수를 누르면 아래 카드로 이동합니다</p>
+              </div>
+              <div class="drawer-body" id="drawer-signed" hidden></div>
+              <div class="drawer-body" id="drawer-nego" hidden></div>
+              <p class="drawer-foot" id="drawer-foot"></p>
             </div>
           </div>
 
-          <div class="ov-panel">
-            <p class="ov-label">잔여 인원 등급별</p>
-            <div class="ov-grade-grid" id="ov-grades"></div>
-            <p class="ov-note">A·B·C는 원소속 구단이 받는 FA 보상 등급입니다. 35세 이상 신규 FA는 C등급과 같은 보상이 적용됩니다.</p>
-          </div>
+          <p class="board-note board-note-foot">A·B·C는 원소속 구단이 받는 FA 보상 등급입니다. 35세 이상 신규 FA는 C등급과 같은 보상이 적용됩니다.</p>
         </div>
 
         <div class="ov-clubs">
@@ -277,7 +318,9 @@
         <p>값은 모두 <code>data/kbo-2027-fa.json</code> 하나에서 자동 집계됩니다</p>
       </div>
       <ul class="howto-list">
-        <li><b>구단·등급 필터</b>위 구단 카드나 구단 칩을 누르면 그 구단 선수만 남습니다. 등급 버튼과 이름 검색을 같이 쓸 수 있습니다.</li>
+        <li><b>계약 완료 · 미계약 잔여</b>전광판의 두 버튼을 누르면 바로 아래에 계약자·협상자 요약 명단이 펼쳐집니다. 다시 누르면 접힙니다.</li>
+        <li><b>구단·등급 필터</b>구단 카드나 구단 칩을 누르면 그 구단 선수만 남습니다. 등급 버튼과 이름 검색을 같이 쓸 수 있습니다.</li>
+        <li><b>유니폼 배지</b>카드의 유니폼은 구단 고유 컬러이고, 가슴의 글자는 포지션 약자(C 포수 · P 투수 · IF 내야수 · OF 외야수)입니다. 등번호는 확인된 정보가 아니어서 넣지 않았습니다.</li>
         <li><b>보상금 바로 계산</b>카드의 '이 선수 연봉으로 보상금 계산'을 누르면 2번 탭에 등급과 연봉이 그대로 들어갑니다.</li>
         <li><b>외국인 샐러리캡</b>3번 탭에서 구단 프리셋을 고르고 재계약 연차만 바꿔 보세요. 초과분 제재금까지 계산됩니다.</li>
       </ul>
