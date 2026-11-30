@@ -1915,6 +1915,7 @@ a { color: inherit; }
   .cell-grades { grid-column: 1 / -1; order: 3; }
   .drawer { order: 2; }
   .grade-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sum-head, .sum-btn { grid-template-columns: minmax(0, .82fr) minmax(0, .78fr) minmax(0, 2.4fr); }
 }
 
 @media (max-width: 760px) {
