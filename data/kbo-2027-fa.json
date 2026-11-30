@@ -1,0 +1,670 @@
+{
+  "meta": {
+    "season": 2027,
+    "title": "2027 KBO FA·샐러리캡 현황판",
+    "updatedAt": "2026-11-29T15:05:00+09:00",
+    "updatedLabel": "2026-11-29 15:05 기준",
+    "faApproved": 22,
+    "note": "KBO 공시·구단 발표·언론 보도 종합. 확정 계약과 보도·루머를 구분해 표기했습니다.",
+    "sources": [
+      {
+        "label": "KBO 보도자료 (외국인 샐러리캡)",
+        "url": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=8542"
+      },
+      {
+        "label": "KBO 보도자료 (FA 등급제)",
+        "url": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=7923"
+      },
+      {
+        "label": "키움히어로즈 2027 외국인 구성 발표",
+        "url": "https://heroesbaseball.co.kr/story/heroesNews/view.do?num=22742"
+      }
+    ]
+  },
+  "rules": {
+    "compensation": {
+      "A": {
+        "withPlayer": 2.0,
+        "noPlayer": 3.0,
+        "protected": 20,
+        "label": "A등급"
+      },
+      "B": {
+        "withPlayer": 1.0,
+        "noPlayer": 2.0,
+        "protected": 25,
+        "label": "B등급"
+      },
+      "C": {
+        "withPlayer": null,
+        "noPlayer": 1.5,
+        "protected": null,
+        "label": "C등급"
+      }
+    },
+    "foreignCap": {
+      "base": 400,
+      "renewalStep": 10,
+      "maxRenewalYears": 4,
+      "penalty": [
+        0.5,
+        1.0,
+        1.5
+      ],
+      "unit": "만 달러"
+    },
+    "asiaQuota": {
+      "base": 20,
+      "renewalStep": 10,
+      "unit": "만 달러"
+    }
+  },
+  "clubColors": {
+    "KIA": "#EA0029",
+    "삼성": "#074CA1",
+    "LG": "#C30452",
+    "두산": "#131230",
+    "KT": "#2B2B2B",
+    "SSG": "#CE0E2D",
+    "NC": "#315288",
+    "롯데": "#041E42",
+    "한화": "#F37321",
+    "키움": "#570514"
+  },
+  "players": [
+    {
+      "id": "yang-euiji",
+      "name": "양의지",
+      "club": "두산",
+      "grade": "C",
+      "pos": "포수",
+      "status": "계약 완료",
+      "watch": false,
+      "contract": {
+        "years": "2년",
+        "total": 55,
+        "guaranteed": 50,
+        "option": 5
+      },
+      "date": "11/17",
+      "note": "원소속 잔류. 보장 50억 + 옵션 5억."
+    },
+    {
+      "id": "oh-taegon",
+      "name": "오태곤",
+      "club": "SSG",
+      "grade": "C",
+      "pos": "내야수",
+      "status": "계약 완료",
+      "watch": false,
+      "contract": {
+        "years": "3년",
+        "total": 11,
+        "guaranteed": 9.4,
+        "option": 1.6
+      },
+      "date": "11/17",
+      "note": "원소속 잔류."
+    },
+    {
+      "id": "choi-jihun",
+      "name": "최지훈",
+      "club": "SSG",
+      "grade": "B",
+      "pos": "외야수",
+      "status": "계약 완료",
+      "watch": false,
+      "contract": {
+        "years": "4년",
+        "total": 67,
+        "guaranteed": 58,
+        "option": 9
+      },
+      "date": "11/18",
+      "note": "원소속 잔류."
+    },
+    {
+      "id": "moon-seungwon",
+      "name": "문승원",
+      "club": "SSG",
+      "grade": "C",
+      "pos": "투수",
+      "status": "계약 완료",
+      "watch": false,
+      "contract": {
+        "years": "2+1년",
+        "total": 15,
+        "guaranteed": null,
+        "option": null
+      },
+      "date": "11/22",
+      "note": "SSG 내부 FA 3명 전원 잔류 완료."
+    },
+    {
+      "id": "kim-horyeong",
+      "name": "김호령",
+      "club": "KIA",
+      "grade": "C",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": true,
+      "salary2026": 2.5,
+      "date": "11/29",
+      "note": "김도영이 시상식에서 공개 잔류 요청. 에이전트 없는 '나홀로 협상'에 타 구단도 접근을 신중히 하는 분위기. 12/2 노시환 포스팅 마감 이후 시장 기류가 변수."
+    },
+    {
+      "id": "kim-taegun",
+      "name": "김태군",
+      "club": "KIA",
+      "grade": "B",
+      "pos": "포수",
+      "status": "협상 중",
+      "watch": true,
+      "date": "11/29",
+      "note": "심재학 단장이 새 조건을 제시했고, 타 구단 오퍼가 와도 KIA와 재논의하기로 합의. '갸동제' 깜짝 등장해 \"좋은 소식을 준비하겠다\"고 발언."
+    },
+    {
+      "id": "koo-jawook",
+      "name": "구자욱",
+      "club": "삼성",
+      "grade": "A",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": true,
+      "rumor": "6년 200억대 전망 · 두산 200억설",
+      "date": "11/29",
+      "note": "미국 에이전트와 매일 연락하며 구단과 직접 협상 중. 두산 김원형 감독 발언으로 삼성·두산·SSG 경쟁설이 다시 부각."
+    },
+    {
+      "id": "won-taein",
+      "name": "원태인",
+      "club": "삼성",
+      "grade": "A",
+      "pos": "투수",
+      "status": "협상 중",
+      "watch": true,
+      "rumor": "4년 총액 160억 기준선",
+      "date": "11/29",
+      "note": "NC 단장이 직접 접촉. KBO 내부에서 4년 160억이 기준선으로 거론되며 해외 구단은 사실상 손을 뗀 분위기."
+    },
+    {
+      "id": "jeon-byeongwoo",
+      "name": "전병우",
+      "club": "삼성",
+      "grade": "C",
+      "pos": "내야수",
+      "status": "협상 중",
+      "watch": true,
+      "salary2026": 0.9,
+      "date": "11/26",
+      "note": "에이전트 없이 이종열 단장과 직접 소통. 단장이 \"당연히 필요한 선수, 잡아야 한다\"고 못 박음. C등급 보상금 1억 3,500만 원(연봉 150%)에서 역산한 2026 연봉은 9,000만 원."
+    },
+    {
+      "id": "hong-changki",
+      "name": "홍창기",
+      "club": "LG",
+      "grade": "A",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": true,
+      "rumor": "60억대 예상",
+      "date": "11/29",
+      "note": "구자욱을 놓친 구단들의 1순위 대안으로 부상. 차명석 단장 \"현재 시장 상황에 맞는 조건을 제시하겠다\". 잠실 팬 페스티벌 참석."
+    },
+    {
+      "id": "park-dongwon",
+      "name": "박동원",
+      "club": "LG",
+      "grade": "B",
+      "pos": "포수",
+      "status": "협상 중",
+      "watch": true,
+      "date": "11/29",
+      "note": "올해 타율 0.225로 부진. LG가 베테랑 포수 김민식을 영입하며 포수 FA 연쇄 이동(김태군·최재훈) 가능성이 커짐."
+    },
+    {
+      "id": "park-chiguk",
+      "name": "박치국",
+      "club": "두산",
+      "grade": "B",
+      "pos": "투수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/29",
+      "note": "두산은 우선순위 없이 동시 잔류 협상 중. 박찬호가 \"갈 거면 돈 많이 받고 갔으면 좋겠다\"며 작별을 대비한 발언."
+    },
+    {
+      "id": "jung-soobin",
+      "name": "정수빈",
+      "club": "두산",
+      "grade": "B",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/25",
+      "note": "두산 내부에서 잔류가 확실시되는 분위기."
+    },
+    {
+      "id": "kim-minhyuk",
+      "name": "김민혁",
+      "club": "KT",
+      "grade": "A",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "KT 나도현 단장 \"6명 순차 접촉 중, 현재 외부 FA 영입은 검토하지 않는다\"."
+    },
+    {
+      "id": "bae-jeongdae",
+      "name": "배정대",
+      "club": "KT",
+      "grade": "A",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "KT 내부 FA 6명 중 한 명. 구단은 외부 영입 없이 순차 협상 방침."
+    },
+    {
+      "id": "kim-minsu",
+      "name": "김민수",
+      "club": "KT",
+      "grade": "B",
+      "pos": "투수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "KT 순차 접촉 대상."
+    },
+    {
+      "id": "han-seunghyuk",
+      "name": "한승혁",
+      "club": "KT",
+      "grade": "B",
+      "pos": "투수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "KT 순차 접촉 대상."
+    },
+    {
+      "id": "oh-yunseok",
+      "name": "오윤석",
+      "club": "KT",
+      "grade": "B",
+      "pos": "내야수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "KT 순차 접촉 대상."
+    },
+    {
+      "id": "kim-sangsu",
+      "name": "김상수",
+      "club": "KT",
+      "grade": "C",
+      "pos": "내야수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "KT 순차 접촉 대상. C등급은 보상선수 없이 보상금만."
+    },
+    {
+      "id": "kwon-huidong",
+      "name": "권희동",
+      "club": "NC",
+      "grade": "B",
+      "pos": "외야수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "NC는 아시아쿼터 토다·톰슨 재계약 의사만 전달, 국내 FA는 협상 중."
+    },
+    {
+      "id": "park-sangwon",
+      "name": "박상원",
+      "club": "한화",
+      "grade": "A",
+      "pos": "투수",
+      "status": "협상 중",
+      "watch": false,
+      "rumor": "4+1년 22억 제의설",
+      "date": "11/26",
+      "note": "한화 불펜 핵심. A등급이라 타 구단 영입 시 보상 부담이 커 잔류 가능성이 높다는 관측."
+    },
+    {
+      "id": "choi-jaehun",
+      "name": "최재훈",
+      "club": "한화",
+      "grade": "B",
+      "pos": "포수",
+      "status": "협상 중",
+      "watch": false,
+      "date": "11/26",
+      "note": "LG의 김민식 영입으로 포수 FA 연쇄 이동 후보로 거론."
+    }
+  ],
+  "posting": {
+    "name": "노시환",
+    "club": "한화",
+    "deadline": "2026-12-02T07:00:00+09:00",
+    "deadlineLabel": "2026-12-02 07:00",
+    "note": "MLB 포스팅 마감까지 감감무소식. 잔류 시 11년 307억 계약이 발동되며, 12/2 MLB 노사협약 만료(직장폐쇄 가능성)와 맞물려 12월 초 시장이 요동칠 전망.",
+    "detail": "포스팅은 FA가 아닌 해외 진출 절차로, FA 보상금·보상선수 계산과는 별개입니다."
+  },
+  "foreignClubs": [
+    {
+      "club": "KIA",
+      "note": "네일·올러·카스트로 전원 재계약 방침. 올해 420만$ 대비 인상 여력 40만$.",
+      "players": [
+        {
+          "name": "제임스 네일",
+          "amount": 200,
+          "renew": 3,
+          "status": "재계약 추진"
+        },
+        {
+          "name": "애덤 올러",
+          "amount": 120,
+          "renew": 2,
+          "status": "재계약 추진"
+        },
+        {
+          "name": "해럴드 카스트로",
+          "amount": 100,
+          "renew": 1,
+          "status": "재계약 추진"
+        }
+      ]
+    },
+    {
+      "club": "삼성",
+      "note": "후라도·디아즈·페덱 전원 재계약 추진. 3인 재계약 시 상한은 보도 기준 460만$.",
+      "players": [
+        {
+          "name": "아리엘 후라도",
+          "amount": 170,
+          "renew": 3,
+          "status": "재계약 추진"
+        },
+        {
+          "name": "르윈 디아즈",
+          "amount": 160,
+          "renew": 2,
+          "status": "재계약 추진"
+        },
+        {
+          "name": "크리스 페덱",
+          "amount": null,
+          "renew": 1,
+          "status": "연봉 미정"
+        }
+      ]
+    },
+    {
+      "club": "LG",
+      "note": "오스틴 200만$ 재계약(외인 타자 최고), 벡 영입. 세 번째 외인은 톨허스트 재계약 통지 후 저울질.",
+      "players": [
+        {
+          "name": "오스틴 딘",
+          "amount": 200,
+          "renew": 4,
+          "status": "재계약 확정"
+        },
+        {
+          "name": "트리스탄 벡",
+          "amount": 87.8,
+          "renew": 0,
+          "status": "신규 영입"
+        },
+        {
+          "name": "앤더스 톨허스트",
+          "amount": null,
+          "renew": 2,
+          "status": "재계약 통지"
+        }
+      ]
+    },
+    {
+      "club": "한화",
+      "note": "왓슨·숄턴스로 원투펀치 교체. 페라자와는 재계약 협상 중.",
+      "players": [
+        {
+          "name": "트로이 왓슨",
+          "amount": 100,
+          "renew": 0,
+          "status": "신규 영입"
+        },
+        {
+          "name": "제시 숄턴스",
+          "amount": 87.5,
+          "renew": 0,
+          "status": "신규 영입"
+        },
+        {
+          "name": "요나탄 페라자",
+          "amount": null,
+          "renew": 3,
+          "status": "협상 중"
+        }
+      ]
+    },
+    {
+      "club": "SSG",
+      "note": "아빌라와 2년 총액 310만$ 재계약(2027 샐러리캡 반영 160만$) 후 리처드슨 영입. 세 번째 자리 물색 중.",
+      "players": [
+        {
+          "name": "페드로 아빌라",
+          "amount": 160,
+          "renew": 1,
+          "status": "재계약 확정"
+        },
+        {
+          "name": "라이언 리처드슨",
+          "amount": 100,
+          "renew": 0,
+          "status": "신규 영입"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        }
+      ]
+    },
+    {
+      "club": "두산",
+      "note": "수아레즈 영입 후 \"1옵션 확정 아님, 2번째 외인도 최고 수준으로 물색\".",
+      "players": [
+        {
+          "name": "호세 수아레즈",
+          "amount": 100,
+          "renew": 0,
+          "status": "신규 영입"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        }
+      ]
+    },
+    {
+      "club": "키움",
+      "note": "10구단 중 유일하게 외국인 3인 재계약 + 아시아쿼터까지 구성 완료(11/19 공식).",
+      "players": [
+        {
+          "name": "라울 알칸타라",
+          "amount": 110,
+          "renew": 2,
+          "status": "재계약 확정"
+        },
+        {
+          "name": "맷 데이비슨",
+          "amount": 110,
+          "renew": 1,
+          "status": "재계약 확정"
+        },
+        {
+          "name": "케스턴 히우라",
+          "amount": 80,
+          "renew": 1,
+          "status": "재계약 확정"
+        }
+      ]
+    },
+    {
+      "club": "롯데",
+      "note": "레이예스에게 170만$를 제시했으나 협상 교착(11/24 보도). 확정 금액 아님.",
+      "players": [
+        {
+          "name": "빅터 레이예스",
+          "amount": 170,
+          "renew": 3,
+          "status": "제시·교착"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        }
+      ]
+    },
+    {
+      "club": "KT",
+      "note": "로건과 결별. 힐리어드·대니얼과 재계약 논의 중, 금액 미정.",
+      "players": [
+        {
+          "name": "샘 힐리어드",
+          "amount": null,
+          "renew": 1,
+          "status": "협상 중"
+        },
+        {
+          "name": "데이비스 대니얼",
+          "amount": null,
+          "renew": 1,
+          "status": "협상 중"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        }
+      ]
+    },
+    {
+      "club": "NC",
+      "note": "톰슨·토다에게만 재계약 의사 전달. 나머지 자리 금액 미정.",
+      "players": [
+        {
+          "name": "라일리 톰슨",
+          "amount": null,
+          "renew": 1,
+          "status": "재계약 통지"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        },
+        {
+          "name": "미정",
+          "amount": null,
+          "renew": 0,
+          "status": "물색 중"
+        }
+      ]
+    }
+  ],
+  "asiaQuota": [
+    {
+      "club": "한화",
+      "name": "왕옌청",
+      "amount": 30,
+      "renew": 2,
+      "status": "재계약 확정"
+    },
+    {
+      "club": "두산",
+      "name": "타카다 타쿠토",
+      "amount": 22,
+      "renew": 1,
+      "status": "재계약 확정"
+    },
+    {
+      "club": "LG",
+      "name": "존 케네디",
+      "amount": 20,
+      "renew": 1,
+      "status": "재계약 확정"
+    },
+    {
+      "club": "키움",
+      "name": "후쿠타니 고지",
+      "amount": 20,
+      "renew": 0,
+      "status": "신규 확정"
+    },
+    {
+      "club": "SSG",
+      "name": "이와시타 다이키",
+      "amount": 15,
+      "renew": 0,
+      "status": "신규(보도)"
+    },
+    {
+      "club": "KT",
+      "name": "루이스 소프",
+      "amount": null,
+      "renew": 0,
+      "status": "임박"
+    },
+    {
+      "club": "삼성",
+      "name": "미야모리 사토시",
+      "amount": null,
+      "renew": 1,
+      "status": "협상 중"
+    },
+    {
+      "club": "KIA",
+      "name": "시라카와 게이쇼",
+      "amount": null,
+      "renew": 1,
+      "status": "협상 중"
+    },
+    {
+      "club": "NC",
+      "name": "토다 나쓰키",
+      "amount": null,
+      "renew": 1,
+      "status": "협상 중"
+    },
+    {
+      "club": "롯데",
+      "name": "이이무라 쇼타 / 다케다 아이토",
+      "amount": null,
+      "renew": 1,
+      "status": "저울질"
+    }
+  ]
+}

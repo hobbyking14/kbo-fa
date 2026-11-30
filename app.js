@@ -1,0 +1,888 @@
+/* =========================================================
+   2027 KBO FA·샐러리캡 현황판 — app.js
+   데이터: data/kbo-2027-fa.json (이 파일만 갱신하면 화면 자동 반영)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var DATA_URL = 'data/kbo-2027-fa.json';
+  var GRADE_RANK = { A: 0, B: 1, C: 2 };
+  var CLUB_ORDER = ['KIA', '삼성', 'LG', '한화', '두산', 'KT', 'SSG', 'NC', '롯데', '키움'];
+
+  var state = {
+    data: null,
+    tab: 'fa',
+    club: '전체',
+    grade: '전체',
+    q: '',
+    compGrade: 'A',
+    compSalary: null,
+    capClub: 'KIA',
+    capRows: [],
+    asiaYears: 0,
+    asiaAmount: null
+  };
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function num(value) {
+    if (value === '' || value == null) return null;
+    var n = Number(value);
+    return isFinite(n) ? n : null;
+  }
+
+  function fmtNum(n) {
+    return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 1 });
+  }
+
+  /* 억 단위 → "2억 5,000만 원" */
+  function fmtEok(value) {
+    if (value == null || !isFinite(value)) return '—';
+    var totalMan = Math.round(value * 10000);
+    var eok = Math.floor(totalMan / 10000);
+    var man = totalMan % 10000;
+    if (eok === 0) return man.toLocaleString('ko-KR') + '만 원';
+    if (man === 0) return eok.toLocaleString('ko-KR') + '억 원';
+    return eok.toLocaleString('ko-KR') + '억 ' + man.toLocaleString('ko-KR') + '만 원';
+  }
+
+  /* 억 단위 → {num:"5억", unit:"원"} 형태 (큰 숫자 표시용) */
+  function eokParts(value) {
+    var totalMan = Math.round(value * 10000);
+    var eok = Math.floor(totalMan / 10000);
+    var man = totalMan % 10000;
+    if (eok === 0) return { num: man.toLocaleString('ko-KR'), unit: '만 원' };
+    if (man === 0) return { num: eok.toLocaleString('ko-KR'), unit: '억 원' };
+    return { num: eok.toLocaleString('ko-KR') + '억 ' + man.toLocaleString('ko-KR'), unit: '만 원' };
+  }
+
+  /* 만 달러 표기 */
+  function fmtDollar(value) {
+    if (value == null || !isFinite(value)) return '미정';
+    return fmtNum(value) + '만$';
+  }
+
+  /* 구단 색 → 카드 틴트·진한 글자색 */
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6 || /[^0-9a-f]/i.test(h)) return { r: 148, g: 163, b: 189 };
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16)
+    };
+  }
+
+  function clubVars(hex) {
+    var c = hexToRgb(hex);
+    var dark = function (v) { return Math.max(0, Math.min(255, Math.round(v * 0.72))); };
+    return '--club:' + esc(hex || '#94a3bd') +
+      ';--club-ink:rgb(' + dark(c.r) + ',' + dark(c.g) + ',' + dark(c.b) + ')' +
+      ';--club-tint:rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.10)' +
+      ';--club-line:rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.22)';
+  }
+
+  /* ---------------- boot ---------------- */
+
+  function boot() {
+    initTabs();
+
+    fetch(DATA_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        state.data = data;
+        initAll();
+      })
+      .catch(function (err) {
+        showLoadError(err);
+      });
+  }
+
+  function showLoadError(err) {
+    var panel = $('#panel-fa .wrap');
+    var box = document.createElement('div');
+    box.className = 'load-error';
+    box.innerHTML = '<b>데이터를 불러오지 못했습니다.</b><br>' +
+      'data/kbo-2027-fa.json 파일을 읽지 못했어요 (' + esc(err && err.message ? err.message : 'unknown') + ').<br>' +
+      '로컬에서 파일을 직접 열었다면 브라우저가 fetch를 막습니다. ' +
+      '<code>python3 -m http.server</code> 같은 로컬 서버로 열거나 GitHub Pages·Vercel에 올려 주세요.';
+    panel.insertBefore(box, panel.firstChild);
+    var label = $('#updated-text');
+    if (label) label.textContent = '데이터 로드 실패';
+  }
+
+  function initAll() {
+    var data = state.data;
+
+    $('#updated-text').textContent = data.meta.updatedLabel + ' 업데이트';
+    $('#footer-updated').textContent = '데이터 ' + data.meta.updatedLabel + ' · ' + data.meta.note;
+
+    renderOverview();
+    renderClubFilters();
+    initClubSummary();
+    initGradeFilters();
+    initSearch();
+    initCardJumps();
+
+    renderFA();
+    renderPosting();
+
+    initComp();
+    renderCompTable();
+
+    initCap();
+    initAsia();
+    renderAsiaTable();
+
+    applyHash();
+  }
+
+  /* ---------------- tabs ---------------- */
+
+  function initTabs() {
+    var tabs = $$('.tab');
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        switchTab(tab.getAttribute('data-tab'));
+      });
+      tab.addEventListener('keydown', function (e) {
+        var idx = tabs.indexOf(tab);
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          e.preventDefault();
+          next.focus();
+          switchTab(next.getAttribute('data-tab'));
+        }
+      });
+    });
+
+    window.addEventListener('hashchange', applyHash);
+  }
+
+  function switchTab(name, opts) {
+    if (!name) return;
+    state.tab = name;
+
+    $$('.tab').forEach(function (tab) {
+      var on = tab.getAttribute('data-tab') === name;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+
+    $$('.panel').forEach(function (panel) {
+      var on = panel.id === 'panel-' + name;
+      panel.classList.toggle('is-active', on);
+      if (on) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', '');
+    });
+
+    if (!(opts && opts.silent)) {
+      if (history.replaceState) history.replaceState(null, '', '#' + name);
+      else location.hash = name;
+      var main = $('#main');
+      if (main && main.getBoundingClientRect().top < -20) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  }
+
+  function applyHash() {
+    var name = (location.hash || '').replace('#', '');
+    if (['fa', 'comp', 'cap'].indexOf(name) >= 0) switchTab(name, { silent: true });
+  }
+
+  /* ---------------- overview board (전체 현황 요약) ---------------- */
+
+  function overviewData() {
+    var players = state.data.players;
+    var total = players.length;
+    var signed = players.filter(function (p) { return p.status === '계약 완료'; }).length;
+    var remain = total - signed;
+    var watch = players.filter(function (p) { return p.watch; }).length;
+
+    var remainGrades = { A: 0, B: 0, C: 0 };
+    var clubs = {};
+    var order = CLUB_ORDER.slice();
+    CLUB_ORDER.forEach(function (club) {
+      clubs[club] = { total: 0, signed: 0, remain: 0, A: 0, B: 0, C: 0 };
+    });
+
+    players.forEach(function (p) {
+      var isSigned = p.status === '계약 완료';
+      if (!isSigned && remainGrades[p.grade] != null) remainGrades[p.grade] += 1;
+
+      var c = clubs[p.club];
+      if (!c) {
+        /* 구단 목록에 없는 새 구단이 데이터에 생겨도 빠지지 않게 */
+        c = clubs[p.club] = { total: 0, signed: 0, remain: 0, A: 0, B: 0, C: 0 };
+        order.push(p.club);
+      }
+      c.total += 1;
+      if (isSigned) c.signed += 1;
+      else {
+        c.remain += 1;
+        if (c[p.grade] != null) c[p.grade] += 1;
+      }
+    });
+
+    return {
+      total: total,
+      signed: signed,
+      remain: remain,
+      watch: watch,
+      pct: total ? Math.round((signed / total) * 100) : 0,
+      remainGrades: remainGrades,
+      clubs: clubs,
+      order: order
+    };
+  }
+
+  function renderOverview() {
+    var ov = overviewData();
+
+    $('#ov-total').innerHTML = ov.total + '<small>명</small>';
+
+    $('#ov-kpis').innerHTML =
+      '<div class="ov-kpi ov-done"><p class="k">계약 완료</p>' +
+        '<p class="v">' + ov.signed + '<small>명</small></p></div>' +
+      '<div class="ov-kpi ov-left"><p class="k">미계약 잔여</p>' +
+        '<p class="v">' + ov.remain + '<small>명</small></p></div>';
+
+    $('#ov-bar-fill').style.width = ov.pct + '%';
+    $('#ov-barcap').innerHTML = '계약 완료율 <b>' + ov.pct + '%</b> · ★ 관심 선수 ' +
+      ov.watch + '명 추적';
+
+    $('#ov-grades').innerHTML = ['A', 'B', 'C'].map(function (g) {
+      var n = ov.remainGrades[g];
+      var share = ov.remain ? Math.round((n / ov.remain) * 100) : 0;
+      return '<div class="ov-grade g-' + g.toLowerCase() + '" title="' +
+          esc(g + '등급 잔여 ' + n + '명 (' + share + '%)') + '">' +
+        '<span class="ov-gtag">' + g + '</span>' +
+        '<span class="ov-grade-num"><b>' + n + '</b><span>명</span></span>' +
+        '<span class="ov-grade-bar"><i style="width:' + share + '%"></i></span>' +
+        '<span class="ov-grade-pct">' + share + '%</span></div>';
+    }).join('');
+
+    $('#club-summary').innerHTML = ov.order.map(function (club) {
+      var c = ov.clubs[club];
+      var color = (state.data.clubColors && state.data.clubColors[club]) || '#94a3bd';
+      var active = state.club === club;
+
+      var body;
+      if (c.total === 0) {
+        body = '<span class="cc-mid">현황판 기준 FA 대상 없음</span>';
+      } else {
+        body = '<span class="cc-mid">전체 <b>' + c.total + '</b> · 완료 <b>' + c.signed + '</b></span>' +
+          (c.remain === 0
+            ? '<span class="cc-grades"><span class="cc-done">전원 계약 완료</span></span>'
+            : '<span class="cc-grades">' +
+                ['A', 'B', 'C'].map(function (g) {
+                  return '<span class="cc-g g-' + g.toLowerCase() + '">' + g + ' ' + c[g] + '</span>';
+                }).join('') +
+              '</span>');
+      }
+
+      return '<button type="button" class="club-card' + (c.total === 0 ? ' is-zero' : '') +
+        (active ? ' is-active' : '') + '" data-club="' + esc(club) + '"' +
+        ' aria-pressed="' + (active ? 'true' : 'false') + '"' +
+        ' title="' + esc(club) + ' 선수 목록 보기"' +
+        ' style="' + clubVars(color) + '">' +
+        '<span class="cc-top"><span class="cc-name">' + esc(club) + '</span>' +
+          '<span class="cc-remain">잔여 <b>' + c.remain + '</b></span></span>' +
+        body +
+        '</button>';
+    }).join('');
+  }
+
+  function initClubSummary() {
+    $('#club-summary').addEventListener('click', function (e) {
+      var card = e.target.closest('button[data-club]');
+      if (!card) return;
+      setClub(card.getAttribute('data-club'));
+    });
+  }
+
+  /* 필터 상태를 칩·구단 카드 양쪽에 반영 */
+  function setClub(club) {
+    state.club = club;
+
+    $$('#club-filters .chip').forEach(function (c) {
+      var on = c.getAttribute('data-club') === club;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    $$('#club-summary .club-card').forEach(function (c) {
+      var on = c.getAttribute('data-club') === club;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    renderFA();
+  }
+
+  /* ---------------- FA board ---------------- */
+
+  function renderClubFilters() {
+    var players = state.data.players;
+    var counts = {};
+    players.forEach(function (p) { counts[p.club] = (counts[p.club] || 0) + 1; });
+
+    var clubs = Object.keys(counts).sort(function (a, b) {
+      return CLUB_ORDER.indexOf(a) - CLUB_ORDER.indexOf(b);
+    });
+
+    var html = chipHtml('전체', null, state.club === '전체');
+    clubs.forEach(function (club) {
+      html += chipHtml(club, state.data.clubColors[club], state.club === club);
+    });
+    $('#club-filters').innerHTML = html;
+
+    $('#club-filters').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-club]');
+      if (!btn) return;
+      setClub(btn.getAttribute('data-club'));
+    });
+  }
+
+  function chipHtml(label, color, active) {
+    var dot = color
+      ? '<span class="chip-dot" style="--c:' + esc(color) + '"></span>'
+      : '';
+    return '<button type="button" class="chip' + (active ? ' is-active' : '') +
+      '" data-club="' + esc(label) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+      dot + esc(label) + '</button>';
+  }
+
+  function initGradeFilters() {
+    $('#grade-filters').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-grade]');
+      if (!btn) return;
+      state.grade = btn.getAttribute('data-grade');
+      $$('#grade-filters .seg-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
+      });
+      renderFA();
+    });
+  }
+
+  function initSearch() {
+    $('#search').addEventListener('input', function (e) {
+      state.q = e.target.value.trim();
+      renderFA();
+    });
+  }
+
+  function initCardJumps() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-jump-grade]');
+      if (!btn) return;
+      var grade = btn.getAttribute('data-jump-grade');
+      var salary = btn.getAttribute('data-jump-salary');
+
+      state.compGrade = grade;
+      $$('#comp-grade .seg-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-comp-grade') === grade);
+      });
+
+      if (salary !== '') {
+        state.compSalary = Number(salary);
+        $('#comp-salary').value = salary;
+        var pid = btn.getAttribute('data-jump-id') || '';
+        var known = pid && $$('#comp-player option').some(function (o) { return o.value === pid; });
+        $('#comp-player').value = known ? pid : '';
+      } else {
+        state.compSalary = null;
+        $('#comp-salary').value = '';
+        $('#comp-player').value = '';
+      }
+
+      renderComp();
+      switchTab('comp');
+    });
+  }
+
+  function filteredPlayers() {
+    var q = state.q.toLowerCase();
+    return state.data.players.filter(function (p) {
+      if (state.club !== '전체' && p.club !== state.club) return false;
+      if (state.grade !== '전체' && p.grade !== state.grade) return false;
+      if (q && p.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).sort(function (a, b) {
+      if (a.watch !== b.watch) return a.watch ? -1 : 1;
+      var ca = CLUB_ORDER.indexOf(a.club), cb = CLUB_ORDER.indexOf(b.club);
+      if (ca !== cb) return (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb);
+      if (GRADE_RANK[a.grade] !== GRADE_RANK[b.grade]) return GRADE_RANK[a.grade] - GRADE_RANK[b.grade];
+      return a.name.localeCompare(b.name, 'ko');
+    });
+  }
+
+  function renderFA() {
+    if (!state.data) return;
+
+    var list = filteredPlayers();
+    var signed = list.filter(function (p) { return p.status === '계약 완료'; });
+    var nego = list.filter(function (p) { return p.status !== '계약 완료'; });
+
+    $('#cards-signed').innerHTML = signed.map(playerCard).join('');
+    $('#cards-nego').innerHTML = nego.map(playerCard).join('');
+    $('#count-signed').textContent = signed.length;
+    $('#count-nego').textContent = nego.length;
+    $('#empty-nego').hidden = nego.length !== 0;
+
+    var cond = [];
+    if (state.club !== '전체') cond.push(state.club);
+    if (state.grade !== '전체') cond.push(state.grade + '등급');
+    if (state.q) cond.push('“' + esc(state.q) + '”');
+
+    $('#fa-summary').innerHTML = '전체 ' + state.data.players.length + '명 중 <strong>' +
+      list.length + '명</strong> 표시' +
+      (cond.length ? ' · ' + cond.join(' · ') : '') +
+      ' · 계약 완료 ' + signed.length + '명 / 협상 중 ' + nego.length + '명';
+  }
+
+  function playerCard(p) {
+    var color = state.data.clubColors[p.club] || '#94a3bd';
+    var statusClass = p.status === '계약 완료' ? 'pill-signed' : 'pill-nego';
+
+    var contract = '';
+    if (p.contract) {
+      var extra = [];
+      if (p.contract.guaranteed != null) extra.push('보장 ' + p.contract.guaranteed.toLocaleString('ko-KR') + '억');
+      if (p.contract.option != null) extra.push('옵션 ' + p.contract.option.toLocaleString('ko-KR') + '억');
+      contract = '<div class="pc-contract"><b>' + esc(p.contract.years) + ' ' +
+        p.contract.total.toLocaleString('ko-KR') + '억</b>' +
+        (extra.length ? '<span>' + esc(extra.join(' · ')) + '</span>' : '') + '</div>';
+    }
+
+    var jump = '';
+    if (p.status !== '계약 완료' && p.salary2026 != null) {
+      jump = '<button type="button" class="card-link" data-jump-grade="' + esc(p.grade) +
+        '" data-jump-salary="' + p.salary2026 +
+        '" data-jump-id="' + esc(p.id) + '">이 선수 연봉으로 보상금 계산 →</button>';
+    }
+
+    return '<article class="player-card' + (p.watch ? ' is-watch' : '') + '"' +
+        ' style="' + clubVars(color) + '">' +
+      '<header class="pc-head">' +
+        '<span class="club-badge"><i></i>' + esc(p.club) + '</span>' +
+        (p.watch ? '<span class="watch-star">★ 관심</span>' : '') +
+      '</header>' +
+      '<div class="pc-body">' +
+        '<div class="pc-title">' +
+          '<h4 class="pc-name">' + esc(p.name) + '<span class="pos">' + esc(p.pos) + '</span></h4>' +
+          '<span class="grade-badge grade-' + esc(p.grade) + '" aria-label="' + esc(p.grade) + '등급">' +
+            '<b>' + esc(p.grade) + '</b><small>등급</small></span>' +
+        '</div>' +
+        '<div class="pc-status"><span class="pill ' + statusClass + '">' + esc(p.status) + '</span>' +
+        (p.date ? '<span class="pc-date">' + esc(p.date) + ' 기준</span>' : '') + '</div>' +
+        '<p class="pc-note">' + esc(p.note) + '</p>' +
+        (p.rumor ? '<span class="rumor">보도 · ' + esc(p.rumor) + '</span>' : '') +
+        (p.salary2026 != null ? '<p class="pc-salary">2026 연봉 <b>' + fmtEok(p.salary2026) + '</b></p>' : '') +
+        contract + jump +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderPosting() {
+    var post = state.data.posting;
+    if (!post) { $('#posting').hidden = true; return; }
+
+    var diff = new Date(post.deadline).getTime() - Date.now();
+    var days = Math.ceil(diff / 86400000);
+    var dday = days > 0 ? 'D-' + days : (days === 0 ? 'D-DAY' : '마감');
+    var color = state.data.clubColors[post.club] || '#94a3bd';
+
+    $('#posting').innerHTML =
+      '<div>' +
+        '<div class="p-head"><span class="pill pill-posting">포스팅</span>' +
+          '<h3>' + esc(post.name) + ' · MLB 포스팅</h3>' +
+          '<span class="p-club"><span class="chip-dot" style="--c:' + esc(color) + '"></span> ' + esc(post.club) + '</span>' +
+        '</div>' +
+        '<p class="p-note">' + esc(post.note) + '</p>' +
+        '<p class="p-detail">' + esc(post.detail) + '</p>' +
+      '</div>' +
+      '<div class="dday"><b>' + esc(dday) + '</b><span>마감 ' + esc(post.deadlineLabel) + '</span></div>';
+  }
+
+  /* ---------------- compensation calculator ---------------- */
+
+  function initComp() {
+    $$('#comp-grade .seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.compGrade = btn.getAttribute('data-comp-grade');
+        $$('#comp-grade .seg-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        $('#comp-player').value = '';
+        renderComp();
+      });
+    });
+
+    $('#comp-salary').addEventListener('input', function (e) {
+      var v = num(e.target.value);
+      state.compSalary = v != null && v > 0 ? v : null;
+      renderComp();
+    });
+
+    $$('.quick-chips .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var v = Number(chip.getAttribute('data-salary'));
+        $('#comp-salary').value = v;
+        state.compSalary = v;
+        renderComp();
+      });
+    });
+
+    var select = $('#comp-player');
+    var options = state.data.players.filter(function (p) {
+      return p.salary2026 != null && p.status !== '계약 완료';
+    });
+    select.innerHTML = '<option value="">직접 입력</option>' + options.map(function (p) {
+      return '<option value="' + esc(p.id) + '" data-grade="' + esc(p.grade) +
+        '" data-salary="' + p.salary2026 + '">' +
+        esc(p.name) + ' (' + esc(p.club) + '·' + esc(p.grade) + '·' + fmtEok(p.salary2026) + ')</option>';
+    }).join('');
+
+    select.addEventListener('change', function () {
+      var opt = select.options[select.selectedIndex];
+      if (!opt) return;
+      var grade = opt.getAttribute('data-grade');
+      var salary = opt.getAttribute('data-salary');
+      if (grade) {
+        state.compGrade = grade;
+        $$('#comp-grade .seg-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-comp-grade') === grade);
+        });
+      }
+      if (salary) {
+        state.compSalary = Number(salary);
+        $('#comp-salary').value = salary;
+      }
+      renderComp();
+    });
+
+    renderComp();
+  }
+
+  function renderComp() {
+    if (!state.data) return;
+    var rules = state.data.rules.compensation;
+    var g = rules[state.compGrade];
+
+    if (state.compGrade === 'C') {
+      $('#comp-rule').textContent = 'C등급 · 전년도 연봉의 150% 현금만. 보상선수는 없습니다.';
+    } else {
+      $('#comp-rule').textContent = state.compGrade + '등급 · 전년도 연봉의 ' +
+        Math.round(g.withPlayer * 100) + '% + 보상선수(보호선수 ' + g.protected + '명 제외) 또는 연봉의 ' +
+        Math.round(g.noPlayer * 100) + '% 현금만.';
+    }
+
+    var out = $('#comp-output');
+    var salary = state.compSalary;
+
+    if (!salary) {
+      out.innerHTML = '<div class="comp-empty"><b>' + esc(state.compGrade) + '등급 보상금을 계산해 보세요</b>' +
+        '전년도 연봉을 입력하면 현금 보상과 보상선수 조건이 바로 나옵니다.</div>';
+      return;
+    }
+
+    var html = '';
+    if (g.withPlayer != null) {
+      var withMoney = salary * g.withPlayer;
+      var noMoney = salary * g.noPlayer;
+      var diff = noMoney - withMoney;
+
+      html += optionHtml({
+        primary: true,
+        tag: '방식 1',
+        title: '보상선수 + 현금',
+        amount: withMoney,
+        extra: [
+          ['보상선수', '1명 (보호선수 ' + g.protected + '명 제외)'],
+          ['현금', '전년도 연봉의 ' + Math.round(g.withPlayer * 100) + '%']
+        ]
+      });
+
+      html += optionHtml({
+        primary: false,
+        tag: '방식 2',
+        title: '현금만',
+        amount: noMoney,
+        extra: [
+          ['보상선수', '없음'],
+          ['현금', '전년도 연봉의 ' + Math.round(g.noPlayer * 100) + '%']
+        ]
+      });
+
+      html += '<div class="diff-line">보상선수를 주지 않으면 현금이 <b>' + fmtEok(diff) + '</b> 늘어납니다.</div>';
+      html += '<p class="mini-note">어느 방식을 택할지는 보상을 받는 원소속 구단이 정합니다(보상선수 명단 제시 후 3일 이내).</p>';
+    } else {
+      var cMoney = salary * g.noPlayer;
+      html += optionHtml({
+        primary: true,
+        tag: 'C등급',
+        title: '현금 보상만',
+        amount: cMoney,
+        extra: [
+          ['보상선수', '없음'],
+          ['현금', '전년도 연봉의 ' + Math.round(g.noPlayer * 100) + '%']
+        ]
+      });
+      html += '<p class="mini-note">C등급은 보상선수 없이 보상금만 지급합니다. 만 35세 이상 신규 FA도 같은 기준이 적용됩니다.</p>';
+    }
+
+    html += '<p class="mini-note" style="margin-top:10px">보상금은 영입 구단이 원소속 구단에 지급하며, 전년도 연봉 기준입니다. 새 계약의 연봉·옵션과는 별개로 계산됩니다.</p>';
+    out.innerHTML = html;
+  }
+
+  function optionHtml(o) {
+    var parts = eokParts(o.amount);
+    return '<div class="option' + (o.primary ? ' primary' : '') + '">' +
+      '<div class="option-head"><span class="option-tag">' + esc(o.tag) + '</span></div>' +
+      '<p class="option-title">' + esc(o.title) + '</p>' +
+      '<p class="option-amount">' + parts.num + '<span class="unit">' + parts.unit + '</span></p>' +
+      o.extra.map(function (row) {
+        return '<p class="option-extra"><span class="k">' + esc(row[0]) + '</span><span class="v">' + esc(row[1]) + '</span></p>';
+      }).join('') +
+      '</div>';
+  }
+
+  function renderCompTable() {
+    var rules = state.data.rules.compensation;
+    var tbody = $('#comp-table tbody');
+    tbody.innerHTML = ['A', 'B', 'C'].map(function (g) {
+      var r = rules[g];
+      var withPlayer = r.withPlayer != null
+        ? Math.round(r.withPlayer * 100) + '% + 보상선수 1명'
+        : '—';
+      var noPlayer = Math.round(r.noPlayer * 100) + '%';
+      var prot = r.protected != null ? r.protected + '명' : '—';
+      return '<tr><td><span class="grade grade-' + g + '">' + g + '</span></td>' +
+        '<td>' + withPlayer + '</td><td>' + noPlayer + '</td><td>' + prot + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------------- foreign salary cap ---------------- */
+
+  function initCap() {
+    var select = $('#cap-club');
+    select.innerHTML = state.data.foreignClubs.map(function (c) {
+      return '<option value="' + esc(c.club) + '">' + esc(c.club) + '</option>';
+    }).join('') + '<option value="__custom">직접 입력</option>';
+
+    select.addEventListener('change', function () {
+      state.capClub = select.value;
+      if (select.value === '__custom') {
+        loadRows([
+          { name: '', amount: null, renew: 0 },
+          { name: '', amount: null, renew: 0 },
+          { name: '', amount: null, renew: 0 }
+        ], '');
+      } else {
+        var preset = state.data.foreignClubs.filter(function (c) { return c.club === select.value; })[0];
+        loadRows(preset.players.map(function (p) {
+          return { name: p.name, amount: p.amount, renew: p.renew, status: p.status };
+        }), preset.note);
+      }
+      renderCapSummary();
+    });
+
+    $('#cap-rows').addEventListener('input', onCapInput);
+    $('#cap-rows').addEventListener('change', onCapInput);
+
+    var preset = state.data.foreignClubs.filter(function (c) { return c.club === state.capClub; })[0];
+    loadRows(preset.players.map(function (p) {
+      return { name: p.name, amount: p.amount, renew: p.renew, status: p.status };
+    }), preset.note);
+    renderCapSummary();
+  }
+
+  function loadRows(rows, note) {
+    state.capRows = rows;
+    $('#cap-club-note').textContent = note || '선수 이름·총액·재계약 연차를 직접 입력하세요.';
+
+    var options = state.data.rules.foreignCap.maxRenewalYears;
+    var renewSelect = function (value) {
+      var html = '';
+      for (var i = 0; i <= options; i++) {
+        var label = i === 0 ? '신규' : i + '년차 (+' + (i * 10) + ')';
+        html += '<option value="' + i + '"' + (value === i ? ' selected' : '') + '>' + label + '</option>';
+      }
+      return html;
+    };
+
+    $('#cap-rows').innerHTML =
+      '<div class="roster-head"><span>선수</span><span>총액(만 달러)</span><span>재계약 연차</span></div>' +
+      rows.map(function (row, i) {
+        return '<div class="roster-row" data-index="' + i + '">' +
+          '<input class="name" type="text" value="' + esc(row.name) + '" placeholder="선수 ' + (i + 1) + '" aria-label="선수 ' + (i + 1) + ' 이름">' +
+          '<input class="amount" type="number" min="0" max="500" step="0.5" inputmode="decimal" value="' +
+            (row.amount == null ? '' : row.amount) + '" placeholder="총액(만$)" aria-label="선수 ' + (i + 1) + ' 총액(만 달러)">' +
+          '<select class="renew" aria-label="선수 ' + (i + 1) + ' 재계약 연차">' + renewSelect(row.renew) + '</select>' +
+          '</div>';
+      }).join('');
+
+  }
+
+  function onCapInput(e) {
+    var rowEl = e.target.closest('.roster-row');
+    if (!rowEl) return;
+    var i = Number(rowEl.getAttribute('data-index'));
+    var row = state.capRows[i];
+    if (!row) return;
+
+    if (e.target.classList.contains('name')) row.name = e.target.value;
+    if (e.target.classList.contains('amount')) {
+      var v = num(e.target.value);
+      row.amount = v != null && v >= 0 ? v : null;
+    }
+    if (e.target.classList.contains('renew')) row.renew = Number(e.target.value);
+
+    renderCapSummary();
+  }
+
+  function renderCapSummary() {
+    var rules = state.data.rules.foreignCap;
+    var base = rules.base;
+    var step = rules.renewalStep;
+
+    var renewSum = state.capRows.reduce(function (acc, r) { return acc + (Number(r.renew) || 0); }, 0);
+    var cap = base + step * renewSum;
+    var known = state.capRows.filter(function (r) { return r.amount != null; });
+    var total = state.capRows.reduce(function (acc, r) { return acc + (r.amount || 0); }, 0);
+    var anyUnknown = state.capRows.some(function (r) { return r.amount == null; });
+
+    var remain = cap - total;
+    var over = total > cap;
+    var excess = Math.max(0, total - cap);
+    var fine = excess * rules.penalty[0];
+
+    var pct = cap > 0 ? Math.min(100, (total / cap) * 100) : 0;
+
+    var html = '<h3>샐러리캡 계산 결과</h3>' +
+      '<div class="cap-big"><span class="value">' + fmtNum(total) + '</span>' +
+      '<span class="unit">만 달러 사용</span>' +
+      '<span class="cap-sub">상한 ' + fmtNum(cap) + '만$</span></div>' +
+      '<span class="status-badge ' + (over ? 'status-over' : 'status-ok') + '">' +
+        (over ? '한도 초과 ' + fmtNum(excess) + '만$' : '한도 내 · 여유 ' + fmtNum(remain) + '만$') +
+      '</span>' +
+      '<div class="gauge"><div class="gauge-fill' + (over ? ' over' : '') + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+      '<div class="gauge-labels"><span>0</span><span>상한 ' + fmtNum(cap) + '만$</span></div>' +
+      '<dl class="kv-grid">' +
+        '<div class="kv"><dt>기본 한도</dt><dd>' + base + '<small>만$</small></dd></div>' +
+        '<div class="kv"><dt>재계약 가산</dt><dd>' + (step * renewSum) + '<small>만$</small></dd></div>' +
+        '<div class="kv"><dt>적용 상한</dt><dd>' + fmtNum(cap) + '<small>만$</small></dd></div>' +
+        '<div class="kv"><dt>3인 합계</dt><dd>' + fmtNum(total) + '<small>만$</small></dd></div>' +
+      '</dl>';
+
+    if (!over && known.length > 0) {
+      html += '<div class="fine-line"><span class="k">남은 여유 (3인 기준)</span><span class="v">' +
+        fmtNum(remain) + '만$</span></div>' +
+        '<div class="fine-line"><span class="k">한 명당 평균 여유</span><span class="v">' +
+        fmtNum(Math.round((remain / 3) * 10) / 10) + '만$</span></div>';
+    }
+
+    if (over) {
+      html += '<div class="penalty"><b>제재금 1회 기준 ' + fmtNum(fine) + '만$</b> (초과분의 ' +
+        Math.round(rules.penalty[0] * 100) + '%)' +
+        '<ul>' +
+          '<li>1회 초과: 초과분의 ' + Math.round(rules.penalty[0] * 100) + '% 제재금</li>' +
+          '<li>2회 연속: 초과분의 ' + Math.round(rules.penalty[1] * 100) + '% + 다음해 2라운드 지명권 9단계 하락</li>' +
+          '<li>3회 이상: 초과분의 ' + Math.round(rules.penalty[2] * 100) + '% + 지명권 9단계 하락</li>' +
+        '</ul></div>';
+    }
+
+    if (anyUnknown) {
+      html += '<p class="hint" style="margin-top:12px">금액이 비어 있는 선수는 0으로 계산했습니다. 실제 계약 총액을 넣으면 결과가 바뀝니다.</p>';
+    }
+
+    html += '<p class="hint" style="margin-top:10px">아시아쿼터 선수는 이 3인 한도에 포함되지 않고 별도 규정이 적용됩니다.</p>';
+
+    $('#cap-summary').innerHTML = html;
+  }
+
+  /* ---------------- asia quota ---------------- */
+
+  function initAsia() {
+    $('#asia-years').addEventListener('change', function (e) {
+      state.asiaYears = Number(e.target.value);
+      renderAsia();
+    });
+
+    $('#asia-amount').addEventListener('input', function (e) {
+      var v = num(e.target.value);
+      state.asiaAmount = v != null && v >= 0 ? v : null;
+      renderAsia();
+    });
+
+    renderAsia();
+  }
+
+  function renderAsia() {
+    var rules = state.data.rules.asiaQuota;
+    var cap = rules.base + rules.renewalStep * state.asiaYears;
+    var amount = state.asiaAmount;
+    var out = $('#asia-result');
+
+    if (amount == null) {
+      out.innerHTML = '<p class="label">계약 상한</p>' +
+        '<p class="big">' + cap + '만$</p>' +
+        '<p class="muted-msg">총액을 입력하면 한도 초과 여부를 판정합니다.</p>';
+      return;
+    }
+
+    var over = amount > cap;
+    out.innerHTML =
+      '<p class="label">' + (over ? '한도 초과' : '한도 내') + '</p>' +
+      '<p class="big" style="color:' + (over ? 'var(--red)' : 'var(--green)') + '">' +
+        (over ? '+' + fmtNum(amount - cap) + '만$' : '여유 ' + fmtNum(cap - amount) + '만$') + '</p>' +
+      '<p class="row"><span>이번 계약 상한</span><span>' + cap + '만$</span></p>' +
+      '<p class="row"><span>입력한 총액</span><span>' + fmtNum(amount) + '만$</span></p>' +
+      '<p class="mini-note" style="margin-top:4px">신규 20만$에서 재계약 1년차마다 10만$씩 상한이 올라갑니다. 계약금·연봉·옵션·이적료를 모두 포함(세금 제외)합니다.</p>';
+  }
+
+  function renderAsiaTable() {
+    var rows = state.data.asiaQuota;
+    var tbody = $('#asia-table tbody');
+    tbody.innerHTML = rows.map(function (r) {
+      var color = state.data.clubColors[r.club] || '#94a3bd';
+      var statusClass = r.status.indexOf('확정') >= 0 ? 'pill-signed'
+        : (r.status === '협상 중' || r.status === '임박' || r.status === '저울질' ? 'pill-nego' : 'pill-neutral');
+      return '<tr>' +
+        '<td><span class="club-cell" style="--club:' + esc(color) + '"><i></i>' + esc(r.club) + '</span></td>' +
+        '<td>' + esc(r.name) + '</td>' +
+        '<td class="num">' + (r.amount != null ? fmtNum(r.amount) + '만$' : '미정') + '</td>' +
+        '<td><span class="pill ' + statusClass + '">' + esc(r.status) + '</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  /* ---------------- start ---------------- */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
