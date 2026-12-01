@@ -261,6 +261,8 @@
 
   function switchTab(name, opts) {
     if (!name) return;
+    var prevTab = state.tab;
+    var isUserSwitch = !(opts && opts.silent) && prevTab !== name;
     state.tab = name;
 
     $$('.tab').forEach(function (tab) {
@@ -284,6 +286,12 @@
       if (main && main.getBoundingClientRect().top < -20) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+    }
+
+    if (isUserSwitch && typeof gtag === 'function') {
+      try {
+        gtag('event', 'tab_switch', { tab_name: name, tab_from: prevTab || '' });
+      } catch (e) { /* 애널리틱스 오류가 화면 동작에 영향 주지 않도록 */ }
     }
   }
 
