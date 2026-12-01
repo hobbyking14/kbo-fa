@@ -5,7 +5,7 @@
     "updatedAt": "2026-12-01T09:05:00+09:00",
     "updatedLabel": "2026-12-01 09:05 기준",
     "faApproved": 22,
-    "note": "KBO 공시·구단 발표·언론 보도 종합. 확정 계약과 보도·루머를 구분해 표기했습니다.",
+    "note": "KBO 공시·구단 발표·언론 보도 종합. 확정 계약과 보도·루머를 구분해 표기했습니다. 선수 카드의 보직·블로그·기사 링크는 2026-12-01 확인 기준입니다.",
     "sources": [
       {
         "label": "KBO 보도자료 (외국인 샐러리캡)",
@@ -57,6 +57,36 @@
       "base": 20,
       "renewalStep": 10,
       "unit": "만 달러"
+    },
+    "competitiveBalance": {
+      "season": 2027,
+      "cap": 151.1709,
+      "floor": 60.6538,
+      "unit": "억 원",
+      "penalty": [
+        0.3,
+        0.5,
+        1.0
+      ],
+      "pickDropAt": 3,
+      "pickDrop": "다음 연도 1라운드 지명권 9단계 하락",
+      "floorPenalty": [
+        0.3,
+        0.5,
+        1.0
+      ],
+      "exemptRatio": 0.5,
+      "scope": "외국인·신인 제외, 구단 보수 상위 40명 합계(연봉 + 옵션 실지급액 + FA 계약금 연평균)",
+      "sources": [
+        {
+          "label": "KBO, 2025년 구단별 연봉 상위 40명 합계 금액 발표 (2025-12-18)",
+          "url": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11791"
+        },
+        {
+          "label": "스포티비뉴스, KBO 경쟁균형세 제도 개편 (2025-09-24)",
+          "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=772154"
+        }
+      ]
     }
   },
   "clubColors": {
@@ -87,7 +117,12 @@
         "option": 5
       },
       "date": "11/17",
-      "note": "원소속 잔류. 보장 50억 + 옵션 5억."
+      "note": "원소속 잔류. 보장 50억 + 옵션 5억.",
+      "press": {
+        "source": "연합뉴스",
+        "title": "'FA 1호 계약' 양의지, 두산 잔류…2년 최대 55억원",
+        "url": "https://www.yna.co.kr/view/AKR20261117055251007"
+      }
     },
     {
       "id": "oh-taegon",
@@ -104,7 +139,12 @@
         "option": 1.6
       },
       "date": "11/17",
-      "note": "원소속 잔류."
+      "note": "원소속 잔류.",
+      "press": {
+        "source": "SSG랜더스",
+        "title": "SSG랜더스, 오태곤과 3년 총액 11억원 FA계약 체결",
+        "url": "https://www.ssglanders.com/media/news/detail?idx=19954"
+      }
     },
     {
       "id": "choi-jihun",
@@ -121,7 +161,12 @@
         "option": 9
       },
       "date": "11/18",
-      "note": "원소속 잔류."
+      "note": "원소속 잔류.",
+      "press": {
+        "source": "SSG랜더스",
+        "title": "SSG랜더스, 외야수 최지훈과 4년 67억원 FA 계약 체결",
+        "url": "https://www.ssglanders.com/media/news/detail?idx=19955"
+      }
     },
     {
       "id": "moon-seungwon",
@@ -138,7 +183,13 @@
         "option": null
       },
       "date": "11/22",
-      "note": "SSG 내부 FA 3명 전원 잔류 완료."
+      "note": "SSG 내부 FA 3명 전원 잔류 완료.",
+      "role": "불펜",
+      "press": {
+        "source": "SSG랜더스",
+        "title": "SSG랜더스, 투수 문승원과 2+1년 총액 15억원 FA 계약 체결",
+        "url": "https://www.ssglanders.com/media/news/detail?idx=19956"
+      }
     },
     {
       "id": "kim-horyeong",
@@ -150,7 +201,16 @@
       "watch": true,
       "salary2026": 2.5,
       "date": "12/01",
-      "note": "김도영 공개 잔류 요청에도 개장 3주째 교착. 한화(내부 육성)·NC(원태인 우선)·롯데(신중)가 발을 빼는 기류 속에 에이전트 없는 단독 협상 진행, KIA는 계속 기다리는 중."
+      "note": "김도영 공개 잔류 요청에도 개장 3주째 교착. 한화(내부 육성)·NC(원태인 우선)·롯데(신중)가 발을 빼는 기류 속에 에이전트 없는 단독 협상 진행, KIA는 계속 기다리는 중.",
+      "blog": {
+        "title": "김호령 C등급 보상금 3.75억! 한화·롯데 잠잠해진 3가지 이유",
+        "url": "https://blog.naver.com/hobbyking14/224496186597"
+      },
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "시장 나간 김호령, 결국 KIA로 다시 돌아올까… 지금은 KIA 오퍼가 최고?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1022516"
+      }
     },
     {
       "id": "kim-taegun",
@@ -161,7 +221,16 @@
       "status": "협상 중",
       "watch": true,
       "date": "11/29",
-      "note": "심재학 단장이 새 조건을 제시했고, 타 구단 오퍼가 와도 KIA와 재논의하기로 합의. '갸동제' 깜짝 등장해 \"좋은 소식을 준비하겠다\"고 발언."
+      "note": "심재학 단장이 새 조건을 제시했고, 타 구단 오퍼가 와도 KIA와 재논의하기로 합의. '갸동제' 깜짝 등장해 \"좋은 소식을 준비하겠다\"고 발언.",
+      "blog": {
+        "title": "KIA 김호령보다 김태군이 더 급한 이유? 플랜B 있는 중견수 vs 대체 불가 안방",
+        "url": "https://blog.naver.com/hobbyking14/224491192699"
+      },
+      "press": {
+        "source": "머니투데이·OSEN",
+        "title": "FA 시장 나간 김태군, 유턴이 최상인데 만일 이적하면? KIA, 박동원 또는 최재훈 영입해야 하나",
+        "url": "https://www.mt.co.kr/sports/2026/12/01/202612010938770176O"
+      }
     },
     {
       "id": "koo-jawook",
@@ -173,7 +242,16 @@
       "watch": true,
       "rumor": "6년 200억대 전망 · 두산 200억설",
       "date": "12/01",
-      "note": "삼성·SSG·두산 3팀 접촉 본격화. 12/1 SSG '구자욱 외 영입 고려 안 함' 공언, 두산 '구체적 금액 제시·최선' 맞불. 12/2 MLB 직장폐쇄 여부가 분수령."
+      "note": "삼성·SSG·두산 3팀 접촉 본격화. 12/1 SSG '구자욱 외 영입 고려 안 함' 공언, 두산 '구체적 금액 제시·최선' 맞불. 12/2 MLB 직장폐쇄 여부가 분수령.",
+      "blog": {
+        "title": "에이전트 없는 구자욱·김호령 FA 협상! 수수료 10억 절감 vs 방패막이 부재?",
+        "url": "https://blog.naver.com/hobbyking14/224497903011"
+      },
+      "press": {
+        "source": "연합뉴스TV",
+        "title": "진짜 협상은 이제부터…구자욱, 삼성·SSG·두산 다 만났다",
+        "url": "https://www.yna.co.kr/view/MYH20261201005400038"
+      }
     },
     {
       "id": "won-taein",
@@ -185,7 +263,17 @@
       "watch": true,
       "rumor": "4년 총액 160억 기준선",
       "date": "12/01",
-      "note": "12/1 NC 임선남 단장 '외야보다 투수 우선, 에이전트와 만나 진전된 대화' 공식 확인. MLB보다 일본행 가능성도 거론되며 12/2 MLB 직장폐쇄 후 윤곽 전망."
+      "note": "12/1 NC 임선남 단장 '외야보다 투수 우선, 에이전트와 만나 진전된 대화' 공식 확인. MLB보다 일본행 가능성도 거론되며 12/2 MLB 직장폐쇄 후 윤곽 전망.",
+      "role": "선발",
+      "blog": {
+        "title": "원태인 4년 160억 vs 네일 27억, KBO 토종·외인 몸값 역전 이유 3가지",
+        "url": "https://blog.naver.com/hobbyking14/224495652788"
+      },
+      "press": {
+        "source": "스포츠서울",
+        "title": "\"외야수보다는 투수가 우선순위다\" NC의 FA 전략은 명확하다…원태인 영입에 '진심'",
+        "url": "https://www.sportsseoul.com/news/read/1653300"
+      }
     },
     {
       "id": "jeon-byeongwoo",
@@ -197,7 +285,12 @@
       "watch": true,
       "salary2026": 0.9,
       "date": "11/26",
-      "note": "에이전트 없이 이종열 단장과 직접 소통. 단장이 \"당연히 필요한 선수, 잡아야 한다\"고 못 박음. C등급 보상금 1억 3,500만 원(연봉 150%)에서 역산한 2026 연봉은 9,000만 원."
+      "note": "에이전트 없이 이종열 단장과 직접 소통. 단장이 \"당연히 필요한 선수, 잡아야 한다\"고 못 박음. C등급 보상금 1억 3,500만 원(연봉 150%)에서 역산한 2026 연봉은 9,000만 원.",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "C등급 전병우도 에이전트 없다, 직접 단장 만났다…\"당연히 필요한 선수\"",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021857"
+      }
     },
     {
       "id": "hong-changki",
@@ -209,7 +302,16 @@
       "watch": true,
       "rumor": "60억대 예상",
       "date": "11/29",
-      "note": "구자욱을 놓친 구단들의 1순위 대안으로 부상. 차명석 단장 \"현재 시장 상황에 맞는 조건을 제시하겠다\". 잠실 팬 페스티벌 참석."
+      "note": "구자욱을 놓친 구단들의 1순위 대안으로 부상. 차명석 단장 \"현재 시장 상황에 맞는 조건을 제시하겠다\". 잠실 팬 페스티벌 참석.",
+      "blog": {
+        "title": "KIA 홍창기 FA 영입 가능성은? A등급 보상금 10.4억 vs 김도영 앞 '출루의 신' 시나리오",
+        "url": "https://blog.naver.com/hobbyking14/224489469102"
+      },
+      "press": {
+        "source": "머니투데이·OSEN",
+        "title": "'작별 인사' 아니라고 했지만…박동원-홍창기, LG \"몸값 경쟁은 안 한다\"",
+        "url": "https://www.mt.co.kr/sports/2026/11/30/202611292112778182O"
+      }
     },
     {
       "id": "park-dongwon",
@@ -220,7 +322,12 @@
       "status": "협상 중",
       "watch": true,
       "date": "11/29",
-      "note": "올해 타율 0.225로 부진. LG가 베테랑 포수 김민식을 영입하며 포수 FA 연쇄 이동(김태군·최재훈) 가능성이 커짐."
+      "note": "올해 타율 0.225로 부진. LG가 베테랑 포수 김민식을 영입하며 포수 FA 연쇄 이동(김태군·최재훈) 가능성이 커짐.",
+      "press": {
+        "source": "서울신문",
+        "title": "LG, 베테랑 포수 김민식 영입…FA 포수 연쇄이동 신호탄될까",
+        "url": "https://www.seoul.co.kr/news/sport/baseball/2026/11/26/20261126500105"
+      }
     },
     {
       "id": "park-chiguk",
@@ -231,7 +338,13 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/30",
-      "note": "11/30 두산 정재훈 단장 '정수빈·박치국 둘 다 붙잡는다는 원칙 변함 없이 계속 대화 중' 공식 확인."
+      "note": "11/30 두산 정재훈 단장 '정수빈·박치국 둘 다 붙잡는다는 원칙 변함 없이 계속 대화 중' 공식 확인.",
+      "role": "불펜",
+      "press": {
+        "source": "마이데일리",
+        "title": "`둘 다 붙잡는다` 원칙 임지 정해졌다 두산, FA 정수빈·박치국 재계약 의지 UP",
+        "url": "https://www.mydaily.co.kr/page/view/2026113010575501429"
+      }
     },
     {
       "id": "jung-soobin",
@@ -242,7 +355,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/25",
-      "note": "두산 내부에서 잔류가 확실시되는 분위기."
+      "note": "두산 내부에서 잔류가 확실시되는 분위기.",
+      "press": {
+        "source": "마이데일리",
+        "title": "`둘 다 붙잡는다` 원칙 임지 정해졌다 두산, FA 정수빈·박치국 재계약 의지 UP",
+        "url": "https://www.mydaily.co.kr/page/view/2026113010575501429"
+      }
     },
     {
       "id": "kim-minhyuk",
@@ -253,7 +371,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "KT 나도현 단장 \"6명 순차 접촉 중, 현재 외부 FA 영입은 검토하지 않는다\"."
+      "note": "KT 나도현 단장 \"6명 순차 접촉 중, 현재 외부 FA 영입은 검토하지 않는다\".",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+      }
     },
     {
       "id": "bae-jeongdae",
@@ -264,7 +387,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "KT 내부 FA 6명 중 한 명. 구단은 외부 영입 없이 순차 협상 방침."
+      "note": "KT 내부 FA 6명 중 한 명. 구단은 외부 영입 없이 순차 협상 방침.",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+      }
     },
     {
       "id": "kim-minsu",
@@ -275,7 +403,13 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "KT 순차 접촉 대상."
+      "note": "KT 순차 접촉 대상.",
+      "role": "불펜",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+      }
     },
     {
       "id": "han-seunghyuk",
@@ -286,7 +420,13 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "KT 순차 접촉 대상."
+      "note": "KT 순차 접촉 대상.",
+      "role": "불펜",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+      }
     },
     {
       "id": "oh-yunseok",
@@ -297,7 +437,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "KT 순차 접촉 대상."
+      "note": "KT 순차 접촉 대상.",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+      }
     },
     {
       "id": "kim-sangsu",
@@ -308,7 +453,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "KT 순차 접촉 대상. C등급은 보상선수 없이 보상금만."
+      "note": "KT 순차 접촉 대상. C등급은 보상선수 없이 보상금만.",
+      "press": {
+        "source": "스포티비뉴스",
+        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
+        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+      }
     },
     {
       "id": "kwon-huidong",
@@ -319,7 +469,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "12/01",
-      "note": "12/1 NC 임선남 단장 '1차 미팅을 가졌고 이제 협의를 시작하는 단계, 급하지 않게 진행 중' 공식 확인."
+      "note": "12/1 NC 임선남 단장 '1차 미팅을 가졌고 이제 협의를 시작하는 단계, 급하지 않게 진행 중' 공식 확인.",
+      "press": {
+        "source": "스포츠서울",
+        "title": "\"외야수보다는 투수가 우선순위다\" NC의 FA 전략은 명확하다…원태인 영입에 '진심'",
+        "url": "https://www.sportsseoul.com/news/read/1653300"
+      }
     },
     {
       "id": "park-sangwon",
@@ -331,7 +486,13 @@
       "watch": false,
       "rumor": "4+1년 22억 제의설",
       "date": "11/26",
-      "note": "한화 불펜 핵심. A등급이라 타 구단 영입 시 보상 부담이 커 잔류 가능성이 높다는 관측."
+      "note": "한화 불펜 핵심. A등급이라 타 구단 영입 시 보상 부담이 커 잔류 가능성이 높다는 관측.",
+      "role": "불펜",
+      "press": {
+        "source": "스포츠조선",
+        "title": "'2위→9위' 쓰라린 추락, 한화도 필요하다…'4년 유일 불펜' 가이드라인은 이미 나왔다?",
+        "url": "https://www.sportschosun.com/baseball/2026-11-24/202611240100144960013473"
+      }
     },
     {
       "id": "choi-jaehun",
@@ -342,7 +503,12 @@
       "status": "협상 중",
       "watch": false,
       "date": "11/26",
-      "note": "LG의 김민식 영입으로 포수 FA 연쇄 이동 후보로 거론."
+      "note": "LG의 김민식 영입으로 포수 FA 연쇄 이동 후보로 거론.",
+      "press": {
+        "source": "마이데일리",
+        "title": "김태군 6억원→박동원 5억원→최재훈 4억원→B등급 포수들 폼 살짝 하락, 연쇄이동 어쩌면 안 일어나나",
+        "url": "https://www.mydaily.co.kr/page/view/2026112318462470132"
+      }
     }
   ],
   "posting": {
@@ -351,7 +517,11 @@
     "deadline": "2026-12-02T07:00:00+09:00",
     "deadlineLabel": "2026-12-02 07:00",
     "note": "12/1 미 블리처 리포트 '남은 FA·포스팅 톱20(20위)' 선정, 다만 세인트루이스 담당 기자는 '관심 있으나 마감(12/2 07:00)까지 시간 촉박·20% 포스팅비 변수' 보도. 잔류 시 11년 307억 발동.",
-    "detail": "포스팅은 FA가 아닌 해외 진출 절차로, FA 보상금·보상선수 계산과는 별개입니다."
+    "detail": "포스팅은 FA가 아닌 해외 진출 절차로, FA 보상금·보상선수 계산과는 별개입니다.",
+    "blog": {
+      "title": "노시환 포스팅 마감 D-2! 세인트루이스 2,200만 달러설과 한화 FA 파급효과",
+      "url": "https://blog.naver.com/hobbyking14/224498513771"
+    }
   },
   "foreignClubs": [
     {
@@ -665,6 +835,58 @@
       "amount": null,
       "renew": 1,
       "status": "저울질"
+    }
+  ],
+  "teamPayroll": [
+    {
+      "club": "삼성",
+      "total2025": 132.07,
+      "note": "2025 공시 1위. 구자욱·원태인 재계약 규모에 따라 상한 여유가 빠르게 줄어듭니다."
+    },
+    {
+      "club": "LG",
+      "total2025": 131.5486,
+      "note": "2025 공시 2위. 홍창기·박동원 협상에서 \"몸값 경쟁은 안 한다\"는 기조의 배경입니다."
+    },
+    {
+      "club": "SSG",
+      "total2025": 131.13,
+      "note": "2025 공시 3위. 구자욱 영입전에 가장 적극적이라는 보도가 나옵니다."
+    },
+    {
+      "club": "한화",
+      "total2025": 126.5346,
+      "note": "2025 공시 4위. 노시환 잔류(11년 307억) 시 반영액이 크게 늘어납니다."
+    },
+    {
+      "club": "KIA",
+      "total2025": 123.0265,
+      "note": "2025 공시 5위. 김태군·김호령 잔류 협상 여력은 있으나 외국인 캡은 따로 봐야 합니다."
+    },
+    {
+      "club": "롯데",
+      "total2025": 122.11,
+      "note": "2025 공시 6위. 레이예스 재계약 등 외인 비용은 별도 기준입니다."
+    },
+    {
+      "club": "두산",
+      "total2025": 105.5154,
+      "note": "2025 공시 7위. 구자욱 200억설이 나오는 배경이 되는 여유분입니다."
+    },
+    {
+      "club": "KT",
+      "total2025": 105.1093,
+      "note": "2025 공시 8위. 내부 FA 6명과 순차 협상 중입니다."
+    },
+    {
+      "club": "NC",
+      "total2025": 89.4777,
+      "note": "2025 공시 9위. 원태인 영입전에 뛰어들면 상한 압박이 커집니다."
+    },
+    {
+      "club": "키움",
+      "total2025": 43.9756,
+      "note": "2025 공시 최하위. 2027년부터 도입되는 하한(60억 6,538만 원)보다 낮은 수준입니다."
     }
   ]
 }

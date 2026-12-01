@@ -19,6 +19,7 @@
     compSalary: null,
     capClub: 'KIA',
     capRows: [],
+    teamClub: 'KIA',
     asiaYears: 0,
     asiaAmount: null,
     drawer: null
@@ -111,16 +112,30 @@
   /* ---------------- 포지션 약자 · 유니폼 배지 ---------------- */
 
   var POS_ABBR = {
-    '포수': 'C', '투수': 'P', '내야수': 'IF', '외야수': 'OF', '지명타자': 'DH',
-    '1루수': '1B', '2루수': '2B', '3루수': '3B', '유격수': 'SS',
-    '외야': 'OF', '내야': 'IF', '투타': 'P'
+    '포수': '포수', '투수': '투수', '내야수': '내야', '외야수': '외야', '지명타자': '지명',
+    '1루수': '내야', '2루수': '내야', '3루수': '내야', '유격수': '내야',
+    '외야': '외야', '내야': '내야', '투타': '투수'
   };
 
   function posAbbr(pos) {
     var key = String(pos || '').trim();
     if (POS_ABBR[key]) return POS_ABBR[key];
     if (!key) return '';
-    return key.slice(0, 2).toUpperCase();
+    return key.slice(0, 2);
+  }
+
+  /* 투수는 선발/불펜을 데이터 role로 구분하고, 나머지는 포지션 2글자 */
+  function badgeLabel(p) {
+    if (!p) return '';
+    if (p.pos === '투수' && p.role) return p.role;
+    return posAbbr(p.pos);
+  }
+
+  /* 이름 아래 줄: 투수 · 선발 / 포수 / 내야수 / 외야수 */
+  function posLine(p) {
+    if (!p) return '';
+    if (p.pos === '투수' && p.role) return '투수 · ' + p.role;
+    return p.pos || '';
   }
 
   var JERSEY_PATH = 'M23 8.6c-3.2 0-5.7 1.2-7.6 3.5L6 22.6l6.2 6.2 5.2-4.9v25.4c0 1.9 1.3 3.1 3.2 3.1h21.8c1.9 0 3.2-1.2 3.2-3.1V23.9l5.2 4.9 6.2-6.2-9.4-10.5C45.7 9.8 43.2 8.6 40 8.6z';
@@ -129,11 +144,24 @@
   function jerseySvg(hex, abbr, extraClass) {
     var color = hex || '#94a3bd';
     var ink = onColor(color);
-    var text = abbr
-      ? '<text x="32" y="43" text-anchor="middle" font-size="17" font-weight="900"' +
+
+    /* 한글은 글자폭이 font-size와 거의 같아 글자 수에 맞춰 줄인다.
+       유니폼 가슴 판 폭은 viewBox 64 기준 약 29단위(17.4~46.6). */
+    var label = String(abbr || '');
+    var n = Array.from(label).length;
+    var latin = /^[0-9A-Za-z]+$/.test(label);
+    var fs, ls;
+    if (!n) { fs = 17; ls = 0.5; }
+    else if (latin) { fs = n >= 3 ? 12 : 17; ls = 0.5; }
+    else if (n >= 3) { fs = 9.6; ls = -0.2; }
+    else { fs = 13.4; ls = 0.3; }
+    var baseline = (37 + fs * 0.35).toFixed(2);
+
+    var text = label
+      ? '<text x="32" y="' + baseline + '" text-anchor="middle" font-size="' + fs + '" font-weight="900"' +
           ' fill="' + ink + '" stroke="rgba(0,0,0,.16)" stroke-width="1.4" paint-order="stroke"' +
           ' font-family="-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif"' +
-          ' letter-spacing="0.5">' + esc(abbr) + '</text>'
+          ' letter-spacing="' + ls + '">' + esc(label) + '</text>'
       : '';
     return '<svg class="jersey' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 64 64"' +
         ' aria-hidden="true" focusable="false">' +
@@ -199,6 +227,7 @@
     initCap();
     initAsia();
     renderAsiaTable();
+    initTeamCap();
 
     applyHash();
   }
@@ -260,7 +289,7 @@
 
   function applyHash() {
     var name = (location.hash || '').replace('#', '');
-    if (['fa', 'comp', 'cap'].indexOf(name) >= 0) switchTab(name, { silent: true });
+    if (['fa', 'comp', 'cap', 'team'].indexOf(name) >= 0) switchTab(name, { silent: true });
   }
 
   /* ---------------- overview board (전체 현황 요약) ---------------- */
@@ -668,7 +697,7 @@
 
   function playerCard(p) {
     var color = state.data.clubColors[p.club] || '#94a3bd';
-    var abbr = posAbbr(p.pos);
+    var abbr = badgeLabel(p);
 
     var contract = '';
     if (p.contract) {
@@ -687,6 +716,18 @@
         '" data-jump-id="' + esc(p.id) + '">이 선수 연봉으로 보상금 계산 →</button>';
     }
 
+    /* 블로그 상세 글이 있으면 메인 버튼, 없으면 기사만 */
+    var links = '';
+    if (p.blog) {
+      links += '<a class="card-cta" href="' + esc(p.blog.url) + '" target="_blank" rel="noopener noreferrer"' +
+        ' title="' + esc(p.blog.title) + '">블로그 상세 분석 보기 <span aria-hidden="true">↗</span></a>';
+    }
+    if (p.press) {
+      links += '<a class="card-press" href="' + esc(p.press.url) + '" target="_blank" rel="noopener noreferrer"' +
+        ' title="' + esc(p.press.title) + '">관련 보도 · ' + esc(p.press.source) + ' <span aria-hidden="true">↗</span></a>';
+    }
+    if (links) links = '<div class="pc-links">' + links + '</div>';
+
     return '<article class="player-card' + (p.watch ? ' is-watch' : '') + '"' +
         ' data-id="' + esc(p.id) + '" style="' + clubVars(color) + '">' +
       '<header class="pc-head">' +
@@ -700,7 +741,7 @@
           jerseySvg(color, abbr) +
           '<div class="pc-ident">' +
             '<h4 class="pc-name">' + esc(p.name) + '</h4>' +
-            '<p class="pc-pos">' + esc(abbr) + ' · ' + esc(p.pos) + '</p>' +
+            '<p class="pc-pos">' + esc(posLine(p)) + '</p>' +
           '</div>' +
         '</div>' +
         '<div class="pc-status"><span class="status-chip ' +
@@ -709,7 +750,7 @@
         '<p class="pc-note">' + esc(p.note) + '</p>' +
         (p.rumor ? '<span class="rumor">보도 · ' + esc(p.rumor) + '</span>' : '') +
         (p.salary2026 != null ? '<p class="pc-salary">2026 연봉 <b>' + fmtEok(p.salary2026) + '</b></p>' : '') +
-        contract + jump +
+        contract + jump + links +
       '</div>' +
       '</article>';
   }
@@ -731,6 +772,10 @@
         '</div>' +
         '<p class="p-note">' + esc(post.note) + '</p>' +
         '<p class="p-detail">' + esc(post.detail) + '</p>' +
+        (post.blog
+          ? '<a class="p-blog" href="' + esc(post.blog.url) + '" target="_blank" rel="noopener noreferrer"' +
+            ' title="' + esc(post.blog.title) + '">블로그 상세 분석 보기 <span aria-hidden="true">↗</span></a>'
+          : '') +
       '</div>' +
       '<div class="dday"><b>' + esc(dday) + '</b><span>마감 ' + esc(post.deadlineLabel) + '</span></div>';
   }
@@ -1030,6 +1075,162 @@
     html += '<p class="hint" style="margin-top:10px">아시아쿼터 선수는 이 3인 한도에 포함되지 않고 별도 규정이 적용됩니다.</p>';
 
     $('#cap-summary').innerHTML = html;
+  }
+
+  /* ---------------- team competitive balance (경쟁균형세) ---------------- */
+
+  function initTeamCap() {
+    var rules = state.data.rules.competitiveBalance;
+    var rows = state.data.teamPayroll || [];
+    if (!rules || !rows.length) {
+      $('#panel-team').hidden = true;
+      return;
+    }
+
+    $('#team-rule').textContent = rules.season + '시즌 상한 ' + fmtEok(rules.cap) +
+      ' · 하한 ' + fmtEok(rules.floor) + '. 초과 시 야구발전기금 1회 ' +
+      Math.round(rules.penalty[0] * 100) + '% · 2회 연속 ' + Math.round(rules.penalty[1] * 100) +
+      '% · 3회 연속 ' + Math.round(rules.penalty[2] * 100) + '%(지명권 9단계 하락). 신규 다년계약은 총액÷연수로 반영합니다.';
+
+    var select = $('#team-club');
+    select.innerHTML = rows.map(function (r) {
+      return '<option value="' + esc(r.club) + '">' + esc(r.club) + '</option>';
+    }).join('');
+
+    state.teamClub = rows[0].club;
+    select.value = state.teamClub;
+    applyTeamClub(state.teamClub);
+
+    select.addEventListener('change', function () {
+      state.teamClub = select.value;
+      applyTeamClub(select.value);
+    });
+
+    ['#team-base', '#team-fa-total', '#team-fa-years', '#team-exempt'].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.addEventListener('input', renderTeamCap);
+    });
+
+    renderTeamTable();
+    renderTeamCap();
+  }
+
+  function teamPayrollRow(club) {
+    return (state.data.teamPayroll || []).filter(function (r) { return r.club === club; })[0] || null;
+  }
+
+  function applyTeamClub(club) {
+    var row = teamPayrollRow(club);
+    if (!row) return;
+    $('#team-base').value = row.total2025 != null ? row.total2025 : '';
+    $('#team-club-note').textContent = row.note || '';
+    renderTeamCap();
+  }
+
+  function fmtEok2(value) {
+    if (value == null || !isFinite(value)) return '—';
+    return (Math.round(value * 100) / 100).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '억';
+  }
+
+  function renderTeamCap() {
+    var rules = state.data.rules.competitiveBalance;
+    if (!rules || !$('#team-summary')) return;
+
+    var cap = rules.cap;
+    var floor = rules.floor;
+    var base = num($('#team-base').value);
+    var faTotal = num($('#team-fa-total').value);
+    var faYears = num($('#team-fa-years').value);
+    var exempt = num($('#team-exempt').value);
+
+    if (base == null) base = 0;
+    if (exempt == null) exempt = 0;
+
+    var years = faYears && faYears > 0 ? faYears : 1;
+    var perYear = null;
+    if (faTotal != null && faTotal > 0) perYear = faTotal / years;
+
+    var exemptCut = exempt > 0 ? exempt * (rules.exemptRatio || 0.5) : 0;
+    var applied = base + (perYear || 0) - exemptCut;
+
+    var over = applied > cap;
+    var excess = Math.max(0, applied - cap);
+    var remain = cap - applied;
+    var under = applied < floor;
+    var short = Math.max(0, floor - applied);
+    var pct = cap > 0 ? Math.min(100, (applied / cap) * 100) : 0;
+
+    var html = '<h3>경쟁균형세 계산 결과</h3>' +
+      '<div class="cap-big"><span class="value">' + fmtEok2(applied) + '</span>' +
+      '<span class="unit">적용 총액</span>' +
+      '<span class="cap-sub">상한 ' + fmtEok2(cap) + '</span></div>' +
+      '<span class="status-badge ' + (over ? 'status-over' : 'status-ok') + '">' +
+        (over ? '상한 초과 ' + fmtEok2(excess) : '상한 내 · 여유 ' + fmtEok2(remain)) +
+      '</span>' +
+      '<div class="gauge"><div class="gauge-fill' + (over ? ' over' : '') + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+      '<div class="gauge-labels"><span>0</span><span>상한 ' + fmtEok2(cap) + '</span></div>' +
+      '<dl class="kv-grid">' +
+        '<div class="kv"><dt>기준 보수 총액</dt><dd>' + fmtEok2(base).replace('억', '') + '<small>억</small></dd></div>' +
+        '<div class="kv"><dt>신규 FA 연평균</dt><dd>' +
+          (perYear == null ? '—' : fmtEok2(perYear).replace('억', '') + '<small>억</small>') + '</dd></div>' +
+        '<div class="kv"><dt>예외 선수 차감</dt><dd>' +
+          (exemptCut ? '-' + fmtEok2(exemptCut).replace('억', '') + '<small>억</small>' : '—') + '</dd></div>' +
+        '<div class="kv"><dt>적용 총액</dt><dd>' + fmtEok2(applied).replace('억', '') + '<small>억</small></dd></div>' +
+      '</dl>';
+
+    if (perYear != null) {
+      html += '<div class="fine-line"><span class="k">' + fmtNum(faTotal) + '억 ÷ ' + years + '년 = 연평균 반영액</span>' +
+        '<span class="v">' + fmtEok2(perYear) + '</span></div>';
+    }
+
+    html += '<div class="fine-line"><span class="k">' + rules.season + ' 상한(' + fmtEok2(cap) + ') 대비</span>' +
+      '<span class="v">' + (over ? '초과 ' + fmtEok2(excess) : '여유 ' + fmtEok2(remain)) + '</span></div>';
+
+    html += '<div class="fine-line"><span class="k">하한(' + fmtEok2(floor) + ') 대비</span>' +
+      '<span class="v">' + (under ? '미달 ' + fmtEok2(short) : '충족 +' + fmtEok2(applied - floor)) + '</span></div>';
+
+    if (over) {
+      html += '<div class="penalty"><b>야구발전기금(상한 초과) 1회 기준 ' + fmtEok2(excess * rules.penalty[0]) + '</b>' +
+        '<ul>' +
+          '<li>1회 초과: 초과분의 ' + Math.round(rules.penalty[0] * 100) + '% = ' + fmtEok2(excess * rules.penalty[0]) + '</li>' +
+          '<li>2회 연속: 초과분의 ' + Math.round(rules.penalty[1] * 100) + '% = ' + fmtEok2(excess * rules.penalty[1]) + '</li>' +
+          '<li>3회 연속: 초과분의 ' + Math.round(rules.penalty[2] * 100) + '% = ' + fmtEok2(excess * rules.penalty[2]) + ' + ' + esc(rules.pickDrop) + '</li>' +
+        '</ul></div>';
+    } else {
+      html += '<div class="fine-line"><span class="k">상한까지 남은 연평균 여유</span><span class="v">' + fmtEok2(remain) + '</span></div>';
+      html += '<p class="hint" style="margin-top:10px">상한을 넘어도 계약 자체가 막히지는 않습니다. 초과분에 따른 야구발전기금과 연속 초과 시 지명권 제재를 감수하는 선택입니다.</p>';
+    }
+
+    if (under) {
+      html += '<div class="penalty" style="margin-top:12px"><b>하한 미달 ' + fmtEok2(short) + '</b> — 1회 ' +
+        Math.round(rules.floorPenalty[0] * 100) + '% · 2회 연속 ' + Math.round(rules.floorPenalty[1] * 100) +
+        '% · 3회 연속 ' + Math.round(rules.floorPenalty[2] * 100) + '%를 유소년 발전기금으로 납부합니다.</div>';
+    }
+
+    html += '<p class="hint" style="margin-top:10px">' + esc(rules.scope) + '. 외국인·아시아쿼터 비용은 이 상한과 별도로 계산합니다.</p>';
+
+    $('#team-summary').innerHTML = html;
+  }
+
+  function renderTeamTable() {
+    var rules = state.data.rules.competitiveBalance;
+    var rows = (state.data.teamPayroll || []).slice().sort(function (a, b) {
+      return b.total2025 - a.total2025;
+    });
+
+    $('#team-table tbody').innerHTML = rows.map(function (r) {
+      var color = state.data.clubColors[r.club] || '#94a3bd';
+      var gap = rules.cap - r.total2025;
+      return '<tr>' +
+        '<td><span class="club-cell" style="--club:' + esc(color) + '"><i></i>' + esc(r.club) + '</span></td>' +
+        '<td class="num">' + fmtEok(r.total2025) + '</td>' +
+        '<td class="num ' + (gap < 0 ? 'is-over' : 'is-ok') + '">' +
+          (gap < 0 ? '초과 ' + fmtEok2(Math.abs(gap)) : '여유 ' + fmtEok2(gap)) +
+        '</td></tr>';
+    }).join('');
+
+    $('#team-table-note').textContent =
+      '2025시즌 KBO 공시(2025-12-18) 기준 상위 40명 합계입니다. 2026시즌 계약(FA 재계약·외부 영입)은 반영 전이라 2027 상한 여유와는 차이가 있습니다. 2026 공시가 나오면 이 금액만 바꾸면 됩니다.';
   }
 
   /* ---------------- asia quota ---------------- */

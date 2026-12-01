@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#143d28">
 <title>2027 KBO FA·샐러리캡 현황판 | 취미왕 블로그</title>
-<meta name="description" content="2027 KBO FA 계약·미계약 현황, 등급별 보상금·보상선수 계산기, 외국인 3인 460만 달러 샐러리캡과 아시아쿼터 시뮬레이터.">
+<meta name="description" content="2027 KBO FA 계약·미계약 현황, 등급별 보상금·보상선수 계산기, 외국인 3인 460만 달러 샐러리캡과 아시아쿼터, 구단별 경쟁균형세(팀 샐러리캡) 계산기.">
 <meta property="og:title" content="2027 KBO FA·샐러리캡 현황판">
-<meta property="og:description" content="FA 22명 현황 · 보상금 계산기 · 외인 샐러리캡 시뮬레이터">
+<meta property="og:description" content="FA 22명 현황 · 보상금 계산기 · 외인 샐러리캡 · 팀 샐러리캡 시뮬레이터">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -33,7 +33,7 @@
       <div class="brand-text">
         <p class="eyebrow">KBO Stove League · 2027</p>
         <h1>FA·샐러리캡 <em>현황판</em></h1>
-        <p class="hero-meta">FA 22명 승인 · 보상금 계산기 · 외국인 3인 샐러리캡</p>
+        <p class="hero-meta">FA 22명 승인 · 보상금 계산기 · 외인 캡 · 팀 샐러리캡</p>
       </div>
     </div>
     <div class="header-side">
@@ -57,6 +57,9 @@
     </button>
     <button class="tab" role="tab" id="tab-cap" aria-controls="panel-cap" aria-selected="false" tabindex="-1" data-tab="cap">
       <span class="tab-num">03</span><span class="tab-label">외인 샐러리캡</span>
+    </button>
+    <button class="tab" role="tab" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1" data-tab="team">
+      <span class="tab-num">04</span><span class="tab-label">팀 샐러리캡</span>
     </button>
   </div>
 </nav>
@@ -311,7 +314,92 @@
     </div>
   </section>
 
-  <!-- AD_SLOT_2 : 본문 하단 광고 자리. 광고 코드가 준비되면 이 주석 자리에 넣고 아래 안내 카드는 지우세요. -->
+  <!-- ===================== TAB 4 : 팀 샐러리캡(경쟁균형세) ===================== -->
+  <section class="panel" id="panel-team" role="tabpanel" aria-labelledby="tab-team" hidden>
+    <div class="wrap">
+      <div class="panel-head">
+        <div>
+          <h2>팀 샐러리캡 · 경쟁균형세 계산기</h2>
+          <p class="sub">구단의 상위 40명 보수 총액에 신규 FA 연평균을 더해 상한 초과·야구발전기금을 계산합니다</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="card input-card">
+          <h3>구단 · 계약 입력</h3>
+
+          <label class="field" for="team-club">
+            <span class="field-label">구단</span>
+            <select id="team-club"></select>
+          </label>
+          <p class="hint" id="team-club-note"></p>
+
+          <label class="field" for="team-base">
+            <span class="field-label">기준 보수 총액 <span class="muted">(상위 40명 · 직접 수정)</span></span>
+            <span class="input-suffix">
+              <input id="team-base" type="number" min="0" max="300" step="0.01" inputmode="decimal">
+              <span class="suffix">억 원</span>
+            </span>
+          </label>
+
+          <div class="field">
+            <span class="field-label">신규 FA 계약 <span class="muted">(없으면 비워 두세요)</span></span>
+            <div class="pair-row">
+              <span class="pair-field">
+                <span class="pair-label">총액</span>
+                <input id="team-fa-total" type="number" min="0" max="500" step="1" inputmode="decimal" placeholder="예: 100">
+                <span class="pair-unit">억 원</span>
+              </span>
+              <span class="pair-field">
+                <span class="pair-label">기간</span>
+                <input id="team-fa-years" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="예: 4">
+                <span class="pair-unit">년</span>
+              </span>
+            </div>
+          </div>
+
+          <label class="field" for="team-exempt">
+            <span class="field-label">예외 선수 연봉 <span class="muted">(7시즌 이상 1명 · 50% 제외)</span></span>
+            <span class="input-suffix">
+              <input id="team-exempt" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="없으면 비워 두세요">
+              <span class="suffix">억 원</span>
+            </span>
+          </label>
+
+          <p class="hint" id="team-rule"></p>
+        </div>
+
+        <div class="card summary-card" id="team-summary" aria-live="polite"></div>
+      </div>
+
+      <div class="card table-card">
+        <h3>2025시즌 구단별 보수 총액 (KBO 최신 공시)</h3>
+        <div class="table-scroll">
+          <table class="data-table" id="team-table">
+            <thead>
+              <tr><th>구단</th><th class="num">상위 40명 합계</th><th class="num">2027 상한 대비</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="team-table-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AD_SLOT_2 : 본문 하단 광고 자리 — 쿠팡 파트너스 다이나믹 배너 (id 1061131 · 680x140) -->
+  <div class="wrap">
+    <section class="ad-slot" aria-label="쿠팡 파트너스 추천 상품">
+      <div class="ad-frame" id="ad-frame-2">
+        <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+          new PartnersCoupang.G({"id":1061131,"template":"carousel","trackingCode":"AF6264525","width":"680","height":"140","tsource":""});
+        </script>
+      </div>
+      <p class="ad-disclosure">*이 포스팅은 쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </section>
+  </div>
+
   <div class="wrap">
     <section class="howto" aria-labelledby="howto-title">
       <div class="howto-head">
@@ -321,9 +409,11 @@
       <ul class="howto-list">
         <li><b>계약 완료 · 미계약 잔여</b>전광판의 두 버튼을 누르면 바로 아래에 계약자·협상자 요약 명단이 펼쳐집니다. 다시 누르면 접힙니다.</li>
         <li><b>구단·등급 필터</b>구단 카드나 구단 칩을 누르면 그 구단 선수만 남습니다. 등급 버튼과 이름 검색을 같이 쓸 수 있습니다.</li>
-        <li><b>유니폼 배지</b>카드의 유니폼은 구단 고유 컬러이고, 가슴의 글자는 포지션 약자(C 포수 · P 투수 · IF 내야수 · OF 외야수)입니다. 등번호는 확인된 정보가 아니어서 넣지 않았습니다.</li>
+        <li><b>유니폼 배지</b>카드의 유니폼은 구단 고유 컬러이고, 가슴의 글자는 포지션 표기(선발 · 불펜 · 포수 · 내야 · 외야)입니다. 이름 아래 줄에는 '투수 · 선발'처럼 포지션을 원래대로 함께 적었습니다. 등번호는 확인된 정보가 아니어서 넣지 않았습니다.</li>
+        <li><b>블로그 · 기사 링크</b>카드 아래 '블로그 상세 분석 보기'는 취미왕 블로그의 해당 선수 분석 글이고, '관련 보도'는 언론 기사 한 건입니다. 블로그 글이 없는 선수는 기사만 달았습니다.</li>
         <li><b>보상금 바로 계산</b>카드의 '이 선수 연봉으로 보상금 계산'을 누르면 2번 탭에 등급과 연봉이 그대로 들어갑니다.</li>
         <li><b>외국인 샐러리캡</b>3번 탭에서 구단 프리셋을 고르고 재계약 연차만 바꿔 보세요. 초과분 제재금까지 계산됩니다.</li>
+        <li><b>팀 샐러리캡(경쟁균형세)</b>4번 탭에서 구단을 고르면 2025시즌 공시된 상위 40명 보수 총액이 들어갑니다. 신규 FA 계약 총액·기간을 넣으면 2027 상한(151억 1,709만 원) 대비 여유와 초과 시 야구발전기금(1회 30% · 2회 연속 50% · 3회 연속 100%)이 나옵니다. 2026 공시가 나오면 기준 금액만 고치면 됩니다.</li>
       </ul>
       <p class="howto-foot">계약 속보와 구단별 분석은 <a href="https://blog.naver.com/hobbyking14" target="_blank" rel="noopener noreferrer">취미왕 블로그</a>에서 더 자세히 정리합니다.</p>
     </section>
@@ -348,6 +438,7 @@
         <a href="#fa">FA 현황</a>
         <a href="#comp">보상금 계산</a>
         <a href="#cap">외인 캡</a>
+        <a href="#team">팀 캡</a>
         <a href="https://blog.naver.com/hobbyking14" target="_blank" rel="noopener noreferrer">취미왕 블로그</a>
       </p>
     </div>
