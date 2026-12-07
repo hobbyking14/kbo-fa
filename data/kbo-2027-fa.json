@@ -900,5 +900,28 @@
       "total2025": 43.9756,
       "note": "2025 공시 최하위. 2027년부터 도입되는 하한(60억 6,538만 원)보다 낮은 수준입니다."
     }
+  ],
+  "nonFaMultiYear": [
+    {
+      "id": "jeon-sanghyun",
+      "name": "전상현",
+      "club": "KIA",
+      "pos": "투수(마무리)",
+      "badge": "비FA",
+      "status": "다년계약 완료",
+      "contract": {
+        "years": "4년",
+        "total": 56,
+        "guaranteed": 52,
+        "option": 4
+      },
+      "date": "12/07",
+      "note": "예비 FA 1년 앞두고 구단 역대 최고액 비FA 다년계약(연봉 52억 + 인센티브 4억). 2023년 김태군 이후 KIA 역대 2번째.",
+      "press": {
+        "source": "스포츠조선",
+        "title": "[오피셜] 깜짝 결단 KIA, 첫 계약 주인공 전상현이었다…4년 56억 비FA 다년계약, 역대 최고액",
+        "url": "https://www.sportschosun.com/baseball/2026-12-07/202612070100043190003139"
+      }
+    }
   ]
 }

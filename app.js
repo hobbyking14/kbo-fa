@@ -701,6 +701,70 @@
       list.length + '명</strong> 표시' +
       (cond.length ? ' · ' + cond.join(' · ') : '') +
       ' · 계약 완료 ' + signed.length + '명 / 협상 중 ' + nego.length + '명';
+
+    renderNonFA();
+  }
+
+  function renderNonFA() {
+    var sec = $('#section-nonfa');
+    if (!sec) return;
+    var list = (state.data && state.data.nonFaMultiYear) ? state.data.nonFaMultiYear : [];
+    if (!list.length || state.grade !== '전체') {
+      sec.hidden = true;
+      return;
+    }
+    var q = state.q.trim().toLowerCase();
+    var filtered = list.filter(function (p) {
+      if (state.club !== '전체' && p.club !== state.club) return false;
+      if (q && (p.name + p.club + p.pos + (p.note || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (!filtered.length) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+    $('#count-nonfa').textContent = filtered.length;
+    $('#cards-nonfa').innerHTML = filtered.map(nonFaCard).join('');
+  }
+
+  function nonFaCard(p) {
+    var color = state.data.clubColors[p.club] || '#94a3bd';
+    var abbr = badgeLabel(p);
+    var contract = '';
+    if (p.contract) {
+      var extra = [];
+      if (p.contract.guaranteed != null) extra.push('연봉 ' + p.contract.guaranteed.toLocaleString('ko-KR') + '억');
+      if (p.contract.option != null) extra.push('인센티브 ' + p.contract.option.toLocaleString('ko-KR') + '억');
+      contract = '<div class="pc-contract"><b>' + esc(p.contract.years) + ' · ' +
+        p.contract.total.toLocaleString('ko-KR') + '억</b>' +
+        (extra.length ? '<span>' + esc(extra.join(' · ')) + '</span>' : '') + '</div>';
+    }
+    var links = '';
+    if (p.press) {
+      links += '<a class="card-press" href="' + esc(p.press.url) + '" target="_blank" rel="noopener noreferrer"' +
+        ' title="' + esc(p.press.title) + '">관련 보도 · ' + esc(p.press.source) + ' <span aria-hidden="true">↗</span></a>';
+      links = '<div class="pc-links">' + links + '</div>';
+    }
+    return '<article class="player-card" data-id="' + esc(p.id) + '" style="' + clubVars(color) + '">' +
+      '<header class="pc-head">' +
+        '<span class="pc-club">' + esc(p.club) + '</span>' +
+        '<span class="grade-plate grade-nonfa" title="비FA 다년계약">비FA</span>' +
+      '</header>' +
+      '<div class="pc-body">' +
+        '<div class="pc-top">' +
+          jerseySvg(color, abbr) +
+          '<div class="pc-ident">' +
+            '<h4 class="pc-name">' + esc(p.name) + '</h4>' +
+            '<p class="pc-pos">' + esc(posLine(p)) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pc-status"><span class="status-chip is-signed">' + esc(p.status) + '</span>' +
+        (p.date ? '<span class="pc-date">' + esc(p.date) + ' 기준</span>' : '') + '</div>' +
+        '<p class="pc-note">' + esc(p.note) + '</p>' +
+        contract + links +
+      '</div>' +
+      '</article>';
   }
 
   function playerCard(p) {
