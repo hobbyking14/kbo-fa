@@ -2,8 +2,8 @@
   "meta": {
     "season": 2027,
     "title": "2027 KBO FA·샐러리캡 현황판",
-    "updatedAt": "2026-12-08T09:00:00+09:00",
-    "updatedLabel": "2026-12-08 09:00 기준",
+    "updatedAt": "2026-12-08T15:05:00+09:00",
+    "updatedLabel": "2026-12-08 15:05 기준",
     "faApproved": 22,
     "note": "KBO 공시·구단 발표·언론 보도 종합. 확정 계약과 보도·루머를 구분해 표기했습니다. 선수 카드의 보직·블로그·기사 링크는 2026-12-01 확인 기준입니다.",
     "sources": [
@@ -300,15 +300,20 @@
       "club": "삼성",
       "grade": "C",
       "pos": "내야수",
-      "status": "협상 중",
-      "watch": true,
-      "salary2026": 0.9,
-      "date": "12/07",
-      "note": "이종열 단장 \"외부 FA 관심 없고 전병우 잔류 계약에 집중\" 재확인 (12/7 뉴시스).",
+      "status": "계약 완료",
+      "watch": false,
+      "contract": {
+        "years": "4년",
+        "total": 14,
+        "guaranteed": 12,
+        "option": 2
+      },
+      "date": "12/08",
+      "note": "원소속 잔류. 계약금 6억 + 연봉 1.5억(×4년) + 인센티브 2억 (12/8 구단 공식 발표). 삼성 내부 FA 협상 완료.",
       "press": {
-        "source": "스포티비뉴스",
-        "title": "C등급 전병우도 에이전트 없다, 직접 단장 만났다…\"당연히 필요한 선수\"",
-        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021857"
+        "source": "삼성라이온즈",
+        "title": "삼성 라이온즈, FA 전병우와 4년 최대 14억 계약 완료",
+        "url": "https://www.samsunglions.com/intro/intro02.asp?act=view&idx=1017386&keyword=&page=1&search="
       }
     },
     {
@@ -837,9 +842,9 @@
     {
       "club": "KIA",
       "name": "시라카와 게이쇼",
-      "amount": null,
+      "amount": 20,
       "renew": 1,
-      "status": "협상 중"
+      "status": "재계약 확정"
     },
     {
       "club": "NC",
