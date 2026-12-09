@@ -2105,6 +2105,9 @@ a { color: inherit; }
   border-radius: 10px;
   overflow: hidden;
 }
+
+/* AD_SLOT_2 — FA 현황판 1번 탭, '계약 완료'와 '협상 중' 사이 */
+.ad-slot-mid { margin: 0 0 28px; }
 .ad-frame {
   display: flex;
   justify-content: center;
