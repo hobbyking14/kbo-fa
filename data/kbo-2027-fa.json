@@ -2,8 +2,8 @@
   "meta": {
     "season": 2027,
     "title": "2027 KBO FA·샐러리캡 현황판",
-    "updatedAt": "2026-12-14T09:05:00+09:00",
-    "updatedLabel": "2026-12-14 09:05 기준",
+    "updatedAt": "2026-12-14T15:05:00+09:00",
+    "updatedLabel": "2026-12-14 15:05 기준",
     "faApproved": 22,
     "note": "KBO 공시·구단 발표·언론 보도 종합. 확정 계약과 보도·루머를 구분해 표기했습니다. 선수 카드의 보직·블로그·기사 링크는 2026-12-01 확인 기준입니다.",
     "sources": [
@@ -480,14 +480,21 @@
       "club": "KT",
       "grade": "C",
       "pos": "내야수",
-      "status": "협상 중",
+      "status": "계약 완료",
       "watch": false,
-      "date": "11/26",
-      "note": "KT 순차 접촉 대상. C등급은 보상선수 없이 보상금만.",
+      "newClub": "KT",
+      "contract": {
+        "years": "2+1년",
+        "total": 18,
+        "guaranteed": 15,
+        "option": 3
+      },
+      "date": "12/14",
+      "note": "KT 위즈 잔류 공식 발표(12/14 10:03). 2+1년 최대 18억(계약금 6억+연봉 9억+인센티브 3억, 기본 2년 최대 13억+1년 최대 5억). KT 6명 중 1호 계약, FA 22명 중 11명 계약(누적 835억).",
       "press": {
-        "source": "스포티비뉴스",
-        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
-        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+        "source": "스포츠조선",
+        "title": "[공식발표] KT 6명 FA 중 첫 테이프는 김상수였다. 2+1년 최대 18억원 잔류 선언",
+        "url": "https://www.sportschosun.com/baseball/2026-12-14/202612140100080820006222"
       }
     },
     {
