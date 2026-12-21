@@ -2,8 +2,8 @@
   "meta": {
     "season": 2027,
     "title": "2027 KBO FA·샐러리캡 현황판",
-    "updatedAt": "2026-12-20T15:05:00+09:00",
-    "updatedLabel": "2026-12-20 15:05 기준",
+    "updatedAt": "2026-12-21T15:05:00+09:00",
+    "updatedLabel": "2026-12-21 15:05 기준",
     "faApproved": 22,
     "note": "KBO 공시·구단 발표·언론 보도 종합. 확정 계약과 보도·루머를 구분해 표기했습니다. 2026-12-15 KBO 2026시즌 구단별 상위 40인 연봉 공시 반영.",
     "sources": [
@@ -356,14 +356,21 @@
       "club": "LG",
       "grade": "B",
       "pos": "포수",
-      "status": "협상 중",
+      "status": "계약 완료",
       "watch": true,
-      "date": "12/20",
-      "note": "12/9 LG 조건 제시 후 열흘 만인 12/20 박동원 측이 차명석 단장에게 먼저 전화해 '날 잡아 곧 보자'며 대면 만남 예고(OSEN). 타 구단 적극 오퍼 없어 잔류 타결 가능성 주목.",
+      "newClub": "두산",
+      "contract": {
+        "years": "4년",
+        "total": 50,
+        "guaranteed": 38,
+        "option": 12
+      },
+      "date": "12/21",
+      "note": "두산 베어스 전격 이적 공식 발표(12/21 14:30). 4년 최대 50억(계약금 26억 + 연봉 12억 + 인센티브 12억, 보장 38억). LG와 잠실 라이벌 이적. B등급 보상(LG에 보상금 5억+25인 외 선수 1명 또는 10억).",
       "press": {
-        "source": "OSEN",
-        "title": "LG팬 희소식 들려오나, ‘박동원은 남는다?’…LG와 협상 진척 “선수가 만나자고 연락 왔다”",
-        "url": "https://www.osen.co.kr/article/G1112925418"
+        "source": "스포츠조선",
+        "title": "[공식발표] '대충격, 잠실 라이벌 이적' FA 박동원, 4년 50억 파격 조건에 전격 두산행",
+        "url": "https://www.sportschosun.com/baseball/2026-12-21/202612210100121850009268"
       }
     },
     {
@@ -427,14 +434,21 @@
       "club": "KT",
       "grade": "A",
       "pos": "외야수",
-      "status": "협상 중",
+      "status": "계약 완료",
       "watch": false,
-      "date": "11/26",
-      "note": "KT 내부 FA 6명 중 한 명. 구단은 외부 영입 없이 순차 협상 방침.",
+      "newClub": "두산",
+      "contract": {
+        "years": "3년",
+        "total": 14,
+        "guaranteed": 9,
+        "option": 5
+      },
+      "date": "12/21",
+      "note": "KT와 3년 최대 14억(계약금 3억+연봉 6억+인센티브 5억, 보장 9억) 계약 후 사인 앤드 트레이드로 두산 이적 공식 발표(12/21 11:46). 두산 포수 김기연·외야수 천현재가 KT로 1:2 이적.",
       "press": {
-        "source": "스포티비뉴스",
-        "title": "\"지금은 외부 FA 검토 안 해\" 못 박았다…집토끼만 6명, KT 만약 다 지키고 나면?",
-        "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1021894"
+        "source": "연합뉴스",
+        "title": "프로야구 FA 배정대, kt 떠나 사인 앤드 트레이드로 두산행",
+        "url": "https://www.yna.co.kr/view/AKR20261221075800007"
       }
     },
     {
